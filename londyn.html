@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Londyn 2027 — Plan wyjazdu, porównanie kosztów i linki</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fbfbf9;
+    --card: #ffffff;
+    --ink: #1a222b;
+    --muted: #52606d;
+    --border: #dfe4ea;
+    --accent: #1b6b66;
+    --accent-bg: #e8f4f3;
+    --good: #065f46;
+    --good-bg: #ecfdf5;
+    --warn: #9a3412;
+    --warn-bg: #fff7ed;
+    --bad: #991b1b;
+    --bad-bg: #fef2f2;
+    --link: #1d4ed8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 15px;
+    padding: 28px 18px 72px;
+    max-width: 1120px;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+  }
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .subtitle { color: var(--muted); font-size: 14px; }
+  h2 { font-size: 18px; font-weight: 800; margin: 28px 0 12px; letter-spacing: -0.01em; }
+  h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .stat-card.best { border-left: 4px solid var(--accent); }
+  .stat-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; }
+  .stat-val { font-size: 20px; font-weight: 800; margin: 4px 0; color: var(--ink); }
+  .stat-note { font-size: 13px; color: var(--muted); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--card);
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f4f6f8;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .b-good { background: var(--good-bg); color: var(--good); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+  .variants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+  }
+  .v-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .v-card.top { border: 2px solid var(--accent); }
+  .v-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .v-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .v-list li b { color: var(--ink); }
+  .v-verdict {
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .v-verdict strong { color: var(--ink); }
+
+  .hotel-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .hotel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hotel-card.pick { border-left: 4px solid var(--accent); }
+  .hotel-meta { font-size: 13px; color: var(--muted); }
+  .hotel-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  a.btn {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid #b8dcd9;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 7px;
+  }
+  a.btn:hover { background: var(--accent); color: #ffffff; }
+  a.ext { color: var(--link); font-weight: 600; text-decoration: none; }
+  a.ext:hover { text-decoration: underline; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  ul.clean { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; }
+  .note-box {
+    background: var(--warn-bg);
+    border: 1px solid #fed7aa;
+    color: var(--warn);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    margin-top: 14px;
+  }
+  footer {
+    margin-top: 32px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Wyjazd do Londynu (4 osoby) — Zestawienie kosztów, wariantów i linków</h1>
+  <div class="subtitle">
+    Układ: 3 osoby z Warszawy (WMI / WAW) + Adam z Limerick/Shannon (SNN, po 17.01) albo wszyscy 4 z Modlina w grudniu. Dane z 27.11.2026 (kurs 1 EUR = 4,30 zł).
+  </div>
+</header>
+
+<section class="summary-grid">
+  <div class="stat-card best">
+    <div class="stat-label">Najlepszy wariant (Pt–Nd, 2 noce)</div>
+    <div class="stat-val">5–7 marca 2027</div>
+    <div class="stat-note">Polska: 499–516 zł/os. | Adam: 431–630 zł (51–54 h na miejscu + mecz z Burnley).</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Najtańszy krótki wypad (Sob–Nd, 1 noc)</div>
+    <div class="stat-val">6–7 marca 2027</div>
+    <div class="stat-note">Polska (Wizz Air): 490–499 zł/os. | Adam: 404–413 zł (poniżej limitu 500 zł).</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Najlepszy hotel (4 os., 2 podwójne łóżka)</div>
+    <div class="stat-val">81–90 zł / os. / noc</div>
+    <div class="stat-note">Best Western Greater London (7.7/10, Ilford) — 8 min pociągiem na stadion, darmowe odwołanie.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Dodatkowo poza tabelą</div>
+    <div class="stat-val">UK ETA: £20 (~105 zł)</div>
+    <div class="stat-note">Obowiązkowa autoryzacja wjazdu (ważna 2 lata) + metro w Londynie (~40–65 zł/dzień) + bilet na mecz.</div>
+  </div>
+</section>
+
+<h2>1. Porównanie wszystkich wariantów (lot + bus z lotniska + hotel)</h2>
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Wariant i termin</th>
+        <th>Noce / Czas w Londynie</th>
+        <th>Koszt dla 3 os. z Polski (za osobę)</th>
+        <th>Koszt dla Adama (za osobę)</th>
+        <th>Ocena opłacalności</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1B. 5–7 marca 2027 (Pt–Nd)</strong><br><span class="badge b-good">Rekomendowany</span></td>
+        <td><strong>2 noce</strong><br>Polska: 54 h<br>Adam: 51 h</td>
+        <td><strong>499–516 zł</strong><br>Ryanair WMI–STN (237,31 zł) + bus (100 zł) + 2 noce (162–179 zł)</td>
+        <td><strong>613–630 zł</strong><br>Ryanair SNN–STN Pt 19:10 / Nd 21:40 (81,54 € = 351 zł) + bus (100 zł) + 2 noce</td>
+        <td>Najlepszy stosunek ceny do czasu. Pełny weekend, wszyscy na Stansted, zapas na ew. mecz w niedzielę.</td>
+      </tr>
+      <tr>
+        <td><strong>1A. 5–7 marca 2027 (Pt–Nd)</strong><br><span class="badge b-good">Najtaniej za 2 noce</span></td>
+        <td><strong>2 noce</strong><br>Polska: 54 h<br>Adam: 38,5 h</td>
+        <td><strong>499–516 zł</strong><br>Ryanair WMI–STN (237,31 zł) + bus (100 zł) + 2 noce</td>
+        <td><strong>431–448 zł</strong><br>Ryanair SNN–STN Pt 19:10 / Nd 09:15 (39,26 € = 169 zł) + bus (100 zł) + 2 noce</td>
+        <td>Najtańszy weekend z 2 nocami dla Adama, ale wylot o 9:15 w niedzielę nie daje bufora na niedzielny termin meczu.</td>
+      </tr>
+      <tr>
+        <td><strong>2A. 6–7 marca 2027 (Sob–Nd)</strong><br><span class="badge b-good">Do 500 zł (1 noc)</span></td>
+        <td><strong>1 noc</strong><br>Polska: 30,5 h<br>Adam: 24,5 h</td>
+        <td><strong>490–499 zł</strong><br>Wizz Air WAW–LTN Sob 06:00 / Nd 14:05 (289 zł) + bus Luton (120 zł) + 1 noc (81–90 zł)</td>
+        <td><strong>404–413 zł</strong><br>Ryanair SNN–STN Sob 08:40 / Nd 09:15 (51,82 € = 223 zł) + bus (100 zł) + 1 noc</td>
+        <td>Najlepszy wariant przy braku wolnego piątku i sztywnym limicie 500 zł. Minus: różne lotniska (LTN vs STN).</td>
+      </tr>
+      <tr>
+        <td><strong>2B. 6–7 marca 2027 (Sob–Nd wieczór)</strong><br><span class="badge b-warn">Dłużej, ale drożej</span></td>
+        <td><strong>1 noc</strong><br>Polska: 31–35,5 h<br>Adam: 37 h</td>
+        <td><strong>605–641 zł</strong><br>WMI–STN (424 zł) lub WAW–LTN Nd 19:05 (431 zł) + bus + 1 noc</td>
+        <td><strong>586–595 zł</strong><br>Ryanair SNN–STN Sob 08:40 / Nd 21:40 (94,10 € = 405 zł) + bus (100 zł) + 1 noc</td>
+        <td>Przekracza próg 500 zł za 1 noc — za praktycznie tę samą kwotę w Wariancie 1B macie 2 noce zamiast 1.</td>
+      </tr>
+      <tr>
+        <td><strong>3. 17–18 kwietnia 2027 (Sob–Nd)</strong><br><span class="badge b-warn">Na razie za drogo</span></td>
+        <td><strong>1 noc</strong><br>Polska: 37 h<br>Adam: 33 h</td>
+        <td><strong>662–671 zł</strong><br>Ryanair WMI–STN Sob 06:00 / Nd 20:20 (472–481 zł) + bus (100 zł) + 1 noc (~90 zł)</td>
+        <td><strong>564 zł</strong><br>Ryanair SNN–STN Sob 10:05 / Nd 20:35 (86,98 € = 374 zł) + bus (100 zł) + 1 noc</td>
+        <td>Świetne godziny i wspólne lotnisko Stansted, ale na dziś przekracza limity. Warto obserwować ceny zimą.</td>
+      </tr>
+      <tr>
+        <td><strong>4. 12–13 grudnia 2026 (Sob–Nd)</strong><br><span class="badge b-bad">Odrzucony</span></td>
+        <td><strong>1 noc</strong><br>Wszyscy: 31 h</td>
+        <td><strong>596–630 zł</strong><br>Ryanair WMI–STN z BOGO 50% (405,81 zł) + bus (100 zł) + 1 noc (~90 zł)</td>
+        <td><strong>596–630 zł</strong><br>Lot z Modlina razem z ekipą (405,81 zł) + bus (100 zł) + 1 noc</td>
+        <td>Najgorszy kosztowo (600+ zł za 1 noc tuż przed wydatkami na wyjazd do Limerick). Jedyny plus: jarmarki świąteczne.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>2. Szczegóły i ocena kluczowych kwestii</h2>
+<div class="variants-grid">
+  <div class="v-card top">
+    <div class="v-head">
+      <h3>Dlaczego 5–7 marca wygrywa z grudniem?</h3>
+      <span class="badge b-good">Zysk ~24h za tę samą cenę</span>
+    </div>
+    <ul class="v-list">
+      <li><b>Grudzień (12–13.12):</b> płacisz ~600–630 zł teraz przed wyjazdem do Irlandii i masz <b>1 noc / 31 godzin</b>.</li>
+      <li><b>Marzec (5–7.03):</b> znajomi płacą ~500–516 zł (czyli o ok. 100 zł mniej niż w grudniu), Adam ~431–630 zł, a wszyscy macie <b>2 noce i 51–54 godziny</b> na miejscu.</li>
+      <li><b>Kwestia jarmarków:</b> w grudniu są jarmarki świąteczne (Winter Wonderland w Hyde Parku, Southbank), ale przy budżecie 500–700 zł ekonomicznie marzec miażdży grudzień.</li>
+    </ul>
+  </div>
+
+  <div class="v-card">
+    <div class="v-head">
+      <h3>Mecz: West Ham vs. Burnley (6 marca 2027)</h3>
+      <span class="badge b-warn">Sprawdź termin przed lotem</span>
+    </div>
+    <ul class="v-list">
+      <li><b>Miejsce i termin:</b> London Stadium (Stratford), sobota 6 marca 2027, 15:00 (EFL Championship).</li>
+      <li><b>Bilety:</b> normalna otwarta sprzedaż (General Sale) ok. 4–5 tygodni przed meczem (kat. C od £25–£35 dorosły, £12–£15 U21).</li>
+      <li><b>Ryzyko przesunięcia:</b> w pierwszy weekend marca wypada 5. runda FA Cup, a Sky Sports potrafi przesunąć mecz ligowy na piątek wieczór lub niedzielę. Dlatego lepiej zaklepać teraz <b>tylko darmowy hotel z odwołaniem</b>, a loty kupić w styczniu/lutym po potwierdzeniu godziny meczu.</li>
+    </ul>
+  </div>
+
+  <div class="v-card">
+    <div class="v-head">
+      <h3>Rozkład lotów (5–7 marca vs 6–7 marca)</h3>
+      <span class="badge b-good">Bez nocnych koczowań</span>
+    </div>
+    <ul class="v-list">
+      <li><b>Polska (Pt–Nd, Ryanair WMI–STN):</b> Pt 12:15 → 13:45, Nd 18:55 → 22:10 (<b>237,31 zł</b>).</li>
+      <li><b>Adam (Pt–Nd, Ryanair SNN–STN):</b> Pt 19:10 → 20:40, powrót Nd 09:15 (<b>39,26 €</b>) albo Nd 21:40 (<b>81,54 €</b>).</li>
+      <li><b>Polska (Sob–Nd, Wizz Air WAW–LTN):</b> Sob 06:00 → 07:40, Nd 14:05 → 17:30 (<b>289 zł</b>) albo Nd 19:05 (<b>431 zł</b>).</li>
+      <li><b>Adam (Sob–Nd, Ryanair SNN–STN):</b> Sob 08:40 → 10:10, Nd 09:15 → 10:45 (<b>51,82 €</b>).</li>
+    </ul>
+  </div>
+</div>
+
+<h2>3. Sprawdzone noclegi dla 4 osób (linki bezpośrednie)</h2>
+<div class="hotel-list">
+  <div class="hotel-card pick">
+    <h3>1. Best Western Greater London (7.7/10, Ilford) — TOP WYBÓR</h3>
+    <div class="hotel-meta">Pokój rodzinny (2 podwójne łóżka), prywatna łazienka, bezpłatne odwołanie, brak przedpłaty. 350 m od stacji Elizabeth Line (8 min na Stratford pod stadion, ~20 min centrum).</div>
+    <div><strong>2 noce (5–7.03):</strong> 646 zł z kontem / 717 zł bez (<strong>162–179 zł/os.</strong>)</div>
+    <div><strong>1 noc (6–7.03):</strong> 323 zł z kontem / 359 zł bez (<strong>81–90 zł/os.</strong>)</div>
+    <div class="hotel-links">
+      <a class="btn" href="https://www.booking.com/hotel/gb/best-western-greater-london.html?checkin=2027-03-05&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 5–7.03 (2 noce)</a>
+      <a class="btn" href="https://www.booking.com/hotel/gb/best-western-greater-london.html?checkin=2027-03-06&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 6–7.03 (1 noc)</a>
+    </div>
+  </div>
+
+  <div class="hotel-card">
+    <h3>2. Best Western London Ilford Hotel (7.7/10, Ilford)</h3>
+    <div class="hotel-meta">2 podwójne łóżka, prywatna łazienka, bezpłatne odwołanie, 400 m od stacji Ilford (Elizabeth Line).</div>
+    <div><strong>2 noce (5–7.03):</strong> 723 zł (<strong>181 zł/os.</strong>)</div>
+    <div><strong>1 noc (6–7.03):</strong> 361 zł (<strong>90 zł/os.</strong>)</div>
+    <div class="hotel-links">
+      <a class="btn" href="https://www.booking.com/hotel/gb/best-western-ilford.html?checkin=2027-03-05&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 5–7.03 (2 noce)</a>
+      <a class="btn" href="https://www.booking.com/hotel/gb/best-western-ilford.html?checkin=2027-03-06&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 6–7.03 (1 noc)</a>
+    </div>
+  </div>
+
+  <div class="hotel-card">
+    <h3>3. London Budget-Friendly Stay (7.1/10, Plaistow / Newham)</h3>
+    <div class="hotel-meta">Najbliżej Stratford, bezpłatne odwołanie, ale wspólna łazienka.</div>
+    <div><strong>2 noce (5–7.03):</strong> 783 zł (<strong>196 zł/os.</strong>)</div>
+    <div><strong>1 noc (6–7.03):</strong> 377–416 zł (<strong>94–104 zł/os.</strong>)</div>
+    <div class="hotel-links">
+      <a class="btn" href="https://www.booking.com/hotel/gb/plaistow-budget-friendly-stay.html?checkin=2027-03-05&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 5–7.03 (2 noce)</a>
+      <a class="btn" href="https://www.booking.com/hotel/gb/plaistow-budget-friendly-stay.html?checkin=2027-03-06&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 6–7.03 (1 noc)</a>
+    </div>
+  </div>
+
+  <div class="hotel-card">
+    <h3>4. Beautiful Modern Apartment on Wick Lane (7.9/10, Stratford)</h3>
+    <div class="hotel-meta">Cały apartament 1-sypialniowy (1 duże łóżko + rozkładana sofa), pieszo na stadion, bezpłatne odwołanie.</div>
+    <div><strong>1 noc (6–7.03):</strong> 583 zł z kontem / 648 zł bez (<strong>146–162 zł/os.</strong>)</div>
+    <div><strong>2 noce (5–7.03):</strong> 1 166 zł z kontem / 1 296 zł bez (<strong>292–324 zł/os.</strong>)</div>
+    <div class="hotel-links">
+      <a class="btn" href="https://www.booking.com/hotel/gb/beautiful-modern-apartment-on-wick-lane.html?checkin=2027-03-06&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 6–7.03 (1 noc)</a>
+      <a class="btn" href="https://www.booking.com/hotel/gb/beautiful-modern-apartment-on-wick-lane.html?checkin=2027-03-05&checkout=2027-03-07&group_adults=4&no_rooms=1" target="_blank" rel="noopener">Booking 5–7.03 (2 noce)</a>
+    </div>
+  </div>
+</div>
+
+<h2>4. Linki do biletów, transportu i formalności</h2>
+<div class="two-col">
+  <div class="card">
+    <h3>Loty i autobus z lotniska</h3>
+    <ul class="clean">
+      <li><a class="ext" href="https://www.ryanair.com/pl/pl" target="_blank" rel="noopener">Ryanair (WMI–STN oraz SNN–STN)</a> — zawsze płać w walucie lotniska wylotu (odznacz przelicznik Ryanaira).</li>
+      <li><a class="ext" href="https://wizzair.com/pl-pl" target="_blank" rel="noopener">Wizz Air (WAW–LTN)</a> — dobra opcja na sobotę rano 6 marca z Okęcia.</li>
+      <li><a class="ext" href="https://www.google.com/travel/flights" target="_blank" rel="noopener">Google Flights</a> — szybkie porównanie dat i godzin.</li>
+      <li><a class="ext" href="https://www.nationalexpress.com" target="_blank" rel="noopener">National Express (autobus Stansted ↔ Stratford)</a> — od £9,50 w 1 stronę (zamiast drogiego pociągu Stansted Express).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Mecz West Ham i wjazd do UK (ETA)</h3>
+    <ul class="clean">
+      <li><a class="ext" href="https://www.whufc.com/fixtures" target="_blank" rel="noopener">Oficjalny terminarz West Ham United</a> — sprawdź potwierdzoną godzinę po wyborze transmisji TV.</li>
+      <li><a class="ext" href="https://www.eticketing.co.uk/whufc/" target="_blank" rel="noopener">Oficjalne bilety na mecz (West Ham eTicketing)</a> — otwarta sprzedaż rusza ok. 4–5 tygodni przed meczem.</li>
+      <li><a class="ext" href="https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta" target="_blank" rel="noopener">UK ETA na GOV.UK (£20, ważne 2 lata)</a> — uwaga na płatnych pośredników w Google; składajcie tylko przez oficjalną aplikację/GOV.UK.</li>
+      <li><a class="ext" href="https://tfl.gov.uk/fares/find-fares/tube-and-rail-fares/pay-as-you-go-caps" target="_blank" rel="noopener">Komunikacja w Londynie (TfL)</a> — płacicie zwykłą kartą zbliżeniową przy bramkach (dzienny limit ok. £8–£13).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note-box">
+  <strong>Plan działania na teraz:</strong> 1) Zarezerwujcie z góry sam hotel Best Western Greater London na 5–7 marca z darmowym odwołaniem za 0 zł (bez przedpłaty), żeby zablokować cenę 162–179 zł/os. za 2 noce. 2) Z zakupem biletów lotniczych wstrzymajcie się do stycznia/lutego, aż potwierdzi się godzina meczu West Ham – Burnley i wyjdą zimowe promocje.
+</div>
+
+<footer>
+  Wygenerowano 27.11.2026 na podstawie bieżących stawek Ryanair, Google Flights, Booking.com, Google Hotels, WHUFC i GOV.UK. Wersja tekstowa dla agentów AI: PLAN-WYJAZDU-LONDYN.md.
+</footer>
+
+</body>
+</html>
