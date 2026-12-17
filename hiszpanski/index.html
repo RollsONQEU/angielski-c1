@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="pl" data-motyw="rdza">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hiszpański A1 — kolokwium</title>
+<meta name="claude:search" content="Aplikacja do powtórki hiszpańskiego A1 przed kolokwium. Fiszki ze słówkami, ćwiczenia z gustar, zdania z czasownikami nieregularnymi, tłumaczenia PL na ES i próbny test z wynikiem. Jasny wygląd w kolorze rdzy z dolnym paskiem zakładek, jak aplikacja do nauki słówek.">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#8a4a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hiszpański">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root {
+  color-scheme: light;
+  --tlo: #fbfbf9;
+  --karta: #ffffff;
+  --tusz: #1a222b;
+  --przygaszony: #5b6470;
+  --slaby: #98a1ad;
+  --akcent: #8a4a24;
+  --akcent-tlo: #f6ede6;
+  --linia: #e6e1da;
+  --dobrze: #166534;
+  --dobrze-tlo: #f0fdf4;
+  --zle: #991b1b;
+  --zle-tlo: #fef2f2;
+  --prawie: #92400e;
+  --prawie-tlo: #fffbeb;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--tlo); color: var(--tusz); line-height: 1.5;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 74px);
+  min-height: 100vh;
+}
+header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(251,251,249,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  border-bottom: 1px solid var(--linia);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.tytul-apki { font-size: 16px; font-weight: 700; color: var(--akcent); }
+.podtytul-apki { font-size: 12px; color: var(--przygaszony); }
+.licznik-btn {
+  border: 1px solid var(--linia); background: var(--karta); color: var(--tusz);
+  font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.licznik-btn b { color: var(--zle); }
+.naglowek-prawa { display: flex; align-items: center; gap: 6px; }
+.odswiez-btn {
+  width: 40px; height: 40px; padding: 0; border: 1px solid var(--linia); background: var(--karta); color: var(--tusz);
+  border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+}
+.odswiez-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.odswiez-btn.kreci svg { animation: obrot .8s linear infinite; }
+@keyframes obrot { to { transform: rotate(360deg); } }
+.pasek-nowej {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  max-width: 680px; width: calc(100% - 28px); margin: 10px auto 0; padding: 10px 12px 10px 14px;
+  background: var(--akcent-tlo); border: 1px solid var(--akcent); border-radius: 12px; font-size: 14px; font-weight: 600;
+}
+.pasek-nowej[hidden] { display: none; }
+main { max-width: 680px; margin: 0 auto; padding: 14px 14px 24px; }
+.widok { display: none; }
+.widok.aktywny { display: block; }
+h2 { font-size: 19px; margin: 6px 0 4px; letter-spacing: -.01em; }
+.opis { color: var(--przygaszony); font-size: 14px; margin-bottom: 12px; }
+.grupa-etykieta { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--slaby); margin: 16px 0 8px; }
+
+/* pigułki i przyciski */
+.pigulki { display: flex; flex-wrap: wrap; gap: 6px; }
+.pigulka {
+  border: 1px solid var(--linia); background: var(--karta); color: var(--tusz);
+  font-size: 13px; font-weight: 600; padding: 7px 11px; border-radius: 999px; cursor: pointer;
+}
+.pigulka.aktywna { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.pigulka small { font-weight: 500; opacity: .7; }
+.kafle { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.kafel {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid var(--linia); background: var(--karta); border-radius: 12px; padding: 13px 14px;
+  font: inherit; color: inherit;
+}
+.kafel:active { background: var(--akcent-tlo); }
+.kafel b { display: block; font-size: 15px; }
+.kafel span { display: block; font-size: 13px; color: var(--przygaszony); margin-top: 2px; }
+.kafel.glowny-kafel { border-left: 4px solid var(--akcent); }
+.glowny {
+  display: inline-block; border: 0; background: var(--akcent); color: #fff; font-weight: 700; font-size: 15px;
+  padding: 12px 18px; border-radius: 10px; cursor: pointer;
+}
+.drugi {
+  display: inline-block; border: 1px solid var(--linia); background: var(--karta); color: var(--tusz); font-weight: 600; font-size: 14px;
+  padding: 11px 14px; border-radius: 10px; cursor: pointer;
+}
+.link { border: 0; background: none; color: var(--akcent); font-weight: 600; font-size: 13px; cursor: pointer; padding: 4px; }
+.rzad { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* sesja */
+.sesja-gora { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--przygaszony); margin-bottom: 6px; }
+.postep { height: 4px; background: var(--linia); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+.postep i { display: block; height: 100%; background: var(--akcent); transition: width .2s; }
+.sekcja-etykieta { font-size: 12px; font-weight: 700; color: var(--akcent); margin-bottom: 8px; }
+.karta-pyt { background: var(--karta); border: 1px solid var(--linia); border-radius: 14px; padding: 16px; }
+.etykieta { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--slaby); margin-bottom: 8px; }
+.tresc { font-size: 19px; font-weight: 600; line-height: 1.45; }
+.tresc.pl-zdanie { font-size: 18px; }
+.luka { display: inline-block; min-width: 56px; border-bottom: 2px solid var(--akcent); color: var(--akcent); text-align: center; }
+.pl { font-size: 14px; color: var(--przygaszony); margin-top: 6px; }
+.wejscie {
+  display: block; width: 100%; margin-top: 14px; font: inherit; font-size: 17px;
+  padding: 12px 13px; border: 1.5px solid var(--linia); border-radius: 10px; background: #fff; color: var(--tusz);
+  resize: none;
+}
+.wejscie:focus { outline: none; border-color: var(--akcent); }
+.wejscie.ok { border-color: var(--dobrze); background: var(--dobrze-tlo); }
+.wejscie.zle { border-color: var(--zle); background: var(--zle-tlo); }
+.wejscie.prawie { border-color: var(--prawie); background: var(--prawie-tlo); }
+.akcenty { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.akcenty button {
+  min-width: 38px; height: 36px; border: 1px solid var(--linia); background: #f7f5f2; border-radius: 8px;
+  font-size: 17px; cursor: pointer; color: var(--tusz);
+}
+.przyciski-pyt { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+.opcje { display: grid; gap: 8px; margin-top: 14px; }
+.opcja {
+  display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%;
+  border: 1.5px solid var(--linia); background: #fff; border-radius: 10px; padding: 12px; font: inherit; font-size: 16px; cursor: pointer; color: var(--tusz);
+}
+.opcja .lit { font-weight: 700; color: var(--slaby); min-width: 16px; }
+.opcja.ok { border-color: var(--dobrze); background: var(--dobrze-tlo); }
+.opcja.zle { border-color: var(--zle); background: var(--zle-tlo); }
+.fb { margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 15px; }
+.fb.dobrze { background: var(--dobrze-tlo); color: var(--dobrze); }
+.fb.zle { background: var(--zle-tlo); color: var(--zle); }
+.fb.prawie { background: var(--prawie-tlo); color: var(--prawie); }
+.fb .tusz { color: var(--tusz); }
+.wyj { margin-top: 8px; font-size: 14px; color: var(--tusz); background: var(--akcent-tlo); border-radius: 10px; padding: 10px 12px; }
+.warianty { margin-top: 8px; font-size: 13px; color: var(--przygaszony); }
+.alt { color: var(--akcent); font-weight: 600; }
+.opc { color: var(--przygaszony); font-style: italic; }
+s { color: var(--zle); }
+
+/* podsumowanie */
+.wynik-duzy { font-size: 40px; font-weight: 800; color: var(--akcent); line-height: 1.1; }
+.lista-bledow { margin-top: 14px; display: grid; gap: 8px; }
+.blad { background: var(--karta); border: 1px solid var(--linia); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.blad .odp { color: var(--dobrze); font-weight: 700; }
+.sekcje-wynik { margin-top: 10px; font-size: 14px; }
+.sekcje-wynik div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--linia); padding: 6px 0; }
+
+/* fiszki */
+.fiszka {
+  background: var(--karta); border: 1px solid var(--linia); border-radius: 16px; min-height: 200px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  padding: 22px 18px; cursor: pointer; margin-top: 12px; user-select: none; -webkit-user-select: none;
+}
+.fiszka .przod { font-size: 24px; font-weight: 700; }
+.fiszka .tyl { font-size: 20px; font-weight: 600; color: var(--akcent); margin-top: 12px; }
+.fiszka .uw { font-size: 14px; color: var(--przygaszony); margin-top: 10px; max-width: 460px; }
+.fiszka .podpowiedz { font-size: 12px; color: var(--slaby); margin-top: 14px; }
+.fiszka-przyciski { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.fiszka-przyciski button { padding: 13px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; border: 1.5px solid; }
+.nie-umiem { background: var(--zle-tlo); border-color: #f3c7c7 !important; color: var(--zle); }
+.umiem { background: var(--dobrze-tlo); border-color: #bfe5cb !important; color: var(--dobrze); }
+.pasek-narzedzi { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+/* tabele */
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--karta); }
+th, td { border-bottom: 1px solid var(--linia); padding: 7px 8px; text-align: left; vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--slaby); }
+td.es { font-weight: 600; }
+td .uw { display: block; font-size: 12px; color: var(--przygaszony); margin-top: 2px; }
+.ramka-tabeli { border: 1px solid var(--linia); border-radius: 12px; overflow: hidden; margin-top: 12px; }
+.siatka-odm { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+@media (min-width: 560px) { .siatka-odm { grid-template-columns: 1fr 1fr; } }
+.odm { background: var(--karta); border: 1px solid var(--linia); border-radius: 12px; padding: 10px 12px; }
+.odm h4 { font-size: 15px; }
+.odm h4 small { font-weight: 500; color: var(--przygaszony); }
+.odm .grupa { font-size: 11px; font-weight: 700; color: var(--akcent); text-transform: uppercase; letter-spacing: .04em; }
+.odm .formy { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 12px; margin-top: 6px; font-size: 14px; }
+.odm .formy span i { color: var(--slaby); font-style: normal; font-size: 12px; }
+.odm .formy b { color: var(--akcent); }
+
+/* ściąga */
+details { background: var(--karta); border: 1px solid var(--linia); border-radius: 12px; margin-bottom: 8px; }
+summary { padding: 13px 14px; font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--akcent); font-weight: 700; }
+details[open] summary::after { content: "−"; }
+.tresc-sciagi { padding: 0 14px 14px; font-size: 15px; }
+.tresc-sciagi p { margin: 6px 0; }
+.tresc-sciagi ul { margin: 6px 0 6px 18px; }
+.tresc-sciagi li { margin: 3px 0; }
+.wzor { background: var(--akcent-tlo); border-left: 3px solid var(--akcent); padding: 9px 11px; border-radius: 6px; margin: 8px 0; font-weight: 600; }
+.pulapka { background: var(--zle-tlo); border-left: 3px solid var(--zle); padding: 8px 11px; border-radius: 6px; margin: 6px 0; font-size: 14px; }
+.es-t { color: var(--akcent); font-weight: 600; }
+
+/* nawigacja dolna */
+nav.dol {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: rgba(255,255,255,.97); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--linia);
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: 6px 1px calc(env(safe-area-inset-bottom) + 6px);
+}
+nav.dol button {
+  border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; font-weight: 600; color: var(--slaby); cursor: pointer; padding: 4px 0; min-height: 44px;
+  white-space: nowrap; letter-spacing: -.01em;
+}
+nav.dol button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav.dol button.aktywny { color: var(--akcent); }
+.pusto { text-align: center; color: var(--przygaszony); padding: 30px 10px; font-size: 15px; }
+
+/* ćwicz: kategorie, plansze, zegar, głos */
+.grupa-etykieta.mala { margin: 12px 0 6px; }
+/* w Słówkach kategorie przewijają się w poziomie, żeby fiszka została na ekranie */
+#kategorie .pigulki { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 14px 2px; }
+#kategorie .pigulki::-webkit-scrollbar { display: none; }
+#kategorie .pigulka { flex: 0 0 auto; white-space: nowrap; }
+#kategorie .grupa-etykieta.mala { margin: 10px 0 5px; }
+.pigulka.duza { padding: 11px 14px; font-size: 14px; }
+.tytul-trybu { font-size: 18px; margin: 8px 0 2px; }
+.plansza { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.plansza .kol { display: grid; gap: 8px; align-content: start; }
+.plansza.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tafla {
+  min-height: 52px; width: 100%; border: 1.5px solid var(--linia); background: #fff; border-radius: 10px;
+  padding: 8px 8px; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--tusz);
+  cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow-wrap: anywhere; position: relative;
+}
+.tafla small { display: none; font-size: 12px; font-weight: 500; color: var(--przygaszony); margin-top: 2px; }
+.plansza.z-pl .tafla small { display: block; }
+.tafla.wybrana { border-color: var(--akcent); background: var(--akcent-tlo); box-shadow: 0 0 0 1px var(--akcent) inset; }
+.tafla.ok { border-color: #bfe5cb; background: var(--dobrze-tlo); color: var(--dobrze); cursor: default; }
+.tafla.ok small { color: var(--dobrze); }
+.tafla .nr { position: absolute; top: 3px; left: 6px; font-style: normal; font-size: 11px; font-weight: 700; color: var(--dobrze); }
+.tafla.blysk { animation: blysk .55s ease-out; }
+.tafla.blysk-ok { animation: blysk-ok .55s ease-out; }
+@keyframes blysk { 0%, 45% { border-color: var(--zle); background: var(--zle-tlo); color: var(--zle); } }
+@keyframes blysk-ok { 0%, 45% { border-color: var(--dobrze); background: var(--dobrze-tlo); color: var(--dobrze); } }
+.zdania { margin-top: 10px; display: grid; gap: 6px; }
+.zdania div { background: var(--dobrze-tlo); color: var(--dobrze); border-radius: 8px; padding: 7px 10px; font-size: 15px; font-weight: 600; }
+.zdania div small { display: block; font-weight: 500; color: var(--przygaszony); font-size: 13px; }
+.zegar-duzy { display: flex; justify-content: center; margin: 2px 0 10px; }
+.zegar-duzy svg { width: 176px; height: 176px; }
+.opcje.siatka { grid-template-columns: 1fr 1fr; }
+.opcje.siatka .opcja { flex-direction: column; align-items: center; gap: 2px; padding: 8px; }
+.opcje.siatka .opcja .lit { align-self: flex-start; }
+.opcje.siatka .opcja svg { width: 100%; max-width: 132px; height: auto; display: block; }
+.fiszka { position: relative; }
+.glosnik {
+  position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--linia); background: var(--karta); color: var(--akcent);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+}
+.glosnik svg, .glosnik-duzy svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.glosnik-duzy {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 11px 16px; border-radius: 12px;
+  border: 1.5px solid var(--akcent); background: var(--akcent-tlo); color: var(--akcent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.uwaga-glos { font-size: 13px; color: var(--przygaszony); margin-top: 10px; }
+
+/* tłumacz krok po kroku */
+.blok-krokow { cursor: default; }
+.blok-krokow:active { background: var(--karta); }
+.krok-gora { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--akcent); margin-bottom: 6px; }
+.krok-pyt { font-size: 16px; font-weight: 600; margin-top: 14px; }
+.wiersz-odp {
+  display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; min-height: 62px; margin-top: 12px; padding: 8px;
+  border: 1.5px dashed #d6cfc6; border-radius: 12px; background: #fdfcfa;
+}
+.wiersz-odp.ok { border-style: solid; border-color: #bfe5cb; background: var(--dobrze-tlo); }
+.wiersz-pusty { color: var(--slaby); font-size: 14px; padding: 10px 4px; }
+.klocki { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.klocek {
+  min-height: 44px; padding: 8px 13px; border: 1.5px solid var(--linia); border-radius: 10px; background: #fff;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--tusz); cursor: pointer;
+}
+.wiersz-odp .klocek { border-color: var(--akcent); background: var(--akcent-tlo); }
+.wiersz-odp.ok .klocek { border-color: #bfe5cb; background: #fff; color: var(--dobrze); cursor: default; }
+.zdanie-luki { margin-top: 12px; font-size: 18px; font-weight: 600; line-height: 2.6; }
+.luka-pole {
+  font: inherit; font-size: 17px; height: 40px; padding: 4px 6px; vertical-align: middle; text-align: center;
+  border: 1.5px solid var(--akcent); border-radius: 8px; background: #fff; color: var(--akcent);
+}
+.luka-pole:focus { outline: none; box-shadow: 0 0 0 3px var(--akcent-tlo); }
+.luka-pole.ok { border-color: var(--dobrze); background: var(--dobrze-tlo); color: var(--dobrze); }
+.luka-pole.prawie { border-color: var(--prawie); background: var(--prawie-tlo); color: var(--prawie); }
+.luka-pole.zle { border-color: var(--zle); background: var(--zle-tlo); color: var(--zle); }
+.lista-kontrolna { display: grid; gap: 6px; margin-top: 8px; }
+.punkt {
+  display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 10px 12px; cursor: pointer;
+  border: 1px solid var(--linia); border-radius: 10px; background: #fff; font-size: 15px;
+}
+.punkt input { width: 20px; height: 20px; margin-top: 1px; flex: 0 0 auto; accent-color: var(--akcent); }
+
+/* ścieżka nauki */
+.sc-gora { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--przygaszony); margin-bottom: 6px; }
+#sc-odliczanie { color: var(--tusz); font-weight: 700; }
+.karta-teraz { background: var(--karta); border: 1px solid var(--linia); border-left: 4px solid var(--akcent); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+.karta-teraz h3 { font-size: 20px; margin: 0 0 8px; letter-spacing: -.01em; line-height: 1.25; }
+.karta-teraz p { font-size: 15px; margin: 6px 0; line-height: 1.45; }
+.karta-teraz .sc-meta { font-size: 13px; color: var(--przygaszony); }
+.karta-teraz .fb { margin-top: 8px; }
+.glowny.duzy { padding: 14px 22px; font-size: 16px; flex: 1 1 auto; }
+.etap { margin-top: 16px; }
+.etap-tytul { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--slaby); margin-bottom: 6px; }
+.krok, .utwor {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--karta); border: 1px solid var(--linia); border-radius: 12px; padding: 9px 12px; margin-bottom: 6px;
+}
+.krok:active, .utwor:active { background: var(--akcent-tlo); }
+.krok .znak, .utwor .znak {
+  flex: 0 0 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; background: var(--tlo); border: 2px solid var(--linia); color: var(--przygaszony);
+}
+.krok-tekst { flex: 1 1 auto; min-width: 0; }
+.krok-tekst b { display: block; font-size: 15px; }
+.krok-tekst small { display: block; font-size: 12.5px; color: var(--przygaszony); margin-top: 1px; }
+.krok.ok .znak { background: var(--dobrze); border-color: var(--dobrze); color: #fff; }
+.krok.pom .znak { border-color: var(--slaby); color: var(--slaby); }
+.krok.pom b { color: var(--przygaszony); }
+.krok.slabo .znak { background: var(--prawie-tlo); border-color: var(--prawie); color: var(--prawie); }
+.krok.teraz { border-color: var(--akcent); box-shadow: inset 0 0 0 1px var(--akcent); }
+.krok.teraz .znak { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.krok.zam { background: transparent; }
+.krok.zam b { color: var(--slaby); }
+.krok.zam .znak svg { width: 14px; height: 14px; stroke: var(--slaby); fill: none; stroke-width: 2; stroke-linecap: round; }
+/* lektor */
+.karta-lektora { background: var(--karta); border: 1px solid var(--linia); border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+.lektor-teraz { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+#lektor-audio { width: 100%; display: block; }
+.lektor-sterowanie { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.lektor-dalej { font-size: 14px; display: flex; align-items: center; gap: 6px; margin-left: auto; cursor: pointer; }
+.lektor-dalej input { width: 18px; height: 18px; accent-color: var(--akcent); }
+.utwor.grany { border-color: var(--akcent); }
+.utwor.grany .znak { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.utwor .czas { font-size: 13px; color: var(--przygaszony); font-variant-numeric: tabular-nums; }
+.opis.maly { font-size: 12.5px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="tytul-apki">Hiszpański A1</div>
+    <div class="podtytul-apki">Kolokwium 14.12 · Unidad 4–5</div>
+  </div>
+  <div class="naglowek-prawa">
+    <button class="licznik-btn" id="przycisk-powtorki">Do powtórki: <b id="licznik-bledow">0</b></button>
+    <button class="odswiez-btn" id="odswiez" aria-label="Aktualizuj apkę" title="Aktualizuj apkę"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+  </div>
+</header>
+<div class="pasek-nowej" id="pasek-nowej" hidden><span>Jest nowa wersja apki.</span><button class="glowny" id="pasek-odswiez">Odśwież</button></div>
+
+<main>
+
+<!-- ============ ŚCIEŻKA NAUKI ============ -->
+<section class="widok" id="widok-sciezka">
+  <h2>Ścieżka nauki</h2>
+  <p class="opis">Plan na dziś, krok po kroku. Każdy krok to jedna runda w apce. Zaliczasz go od progu wyniku. Krok możesz też pominąć.</p>
+  <div id="sciezka"></div>
+  <div id="lektor">
+    <div class="grupa-etykieta">Lektor · słuchaj w drodze</div>
+    <p class="opis">Najpierw słyszysz polskie słowo albo zdanie. Potem jest pauza na twoją odpowiedź i hiszpańska wersja. Odpowiadaj na głos albo w myślach. <span id="lektor-razem"></span></p>
+    <div class="karta-lektora">
+      <div class="lektor-teraz" id="lektor-teraz"></div>
+      <audio id="lektor-audio" controls preload="none"></audio>
+      <div class="lektor-sterowanie">
+        <button class="drugi" id="lektor-cofnij">↺ 10 s</button>
+        <div class="pigulki" id="lektor-tempo"><button class="pigulka" data-t="0.85">0,85×</button><button class="pigulka" data-t="1">1×</button><button class="pigulka" data-t="1.2">1,2×</button></div>
+        <label class="lektor-dalej"><input type="checkbox" id="lektor-dalej"> Graj kolejne</label>
+      </div>
+    </div>
+    <div id="lektor-lista"></div>
+    <p class="opis maly">Nagranie zwykle gra dalej po zablokowaniu ekranu. Jeśli apka z ekranu głównego je zatrzyma, otwórz ten sam adres w Safari.</p>
+  </div>
+</section>
+
+<!-- ============ ŚCIĄGA ============ -->
+<section class="widok" id="widok-sciaga">
+  <h2>Ściąga przed kolokwium</h2>
+  <p class="opis">Wszystko, co lektorka zapowiedziała. Przeczytaj raz, potem ćwicz w kolejnych zakładkach.</p>
+
+  <details open>
+    <summary>1. GUSTAR: wzór i zaimki</summary>
+    <div class="tresc-sciagi">
+      <div class="wzor">(A + osoba) + (no) + me/te/le/nos/os/les + gusta / gustan + co</div>
+      <div class="ramka-tabeli"><table>
+        <tr><th>Kto lubi (z a, opcjonalnie)</th><th>Zaimek (obowiązkowy)</th></tr>
+        <tr><td>a mí</td><td class="es">me</td></tr>
+        <tr><td>a ti</td><td class="es">te</td></tr>
+        <tr><td>a él, a ella, a usted, a Pablo, a mi madre</td><td class="es">le</td></tr>
+        <tr><td>a nosotros, a Eva y a mí</td><td class="es">nos</td></tr>
+        <tr><td>a vosotros, a Ana y a ti</td><td class="es">os</td></tr>
+        <tr><td>a ellos, a ustedes, a mis padres, a los niños</td><td class="es">les</td></tr>
+      </table></div>
+      <p><b>Końcówkę wybiera to, co się podoba, nie osoba.</b></p>
+      <ul>
+        <li><span class="es-t">gusta</span> + rzeczownik w l. pojedynczej: <i>Me gusta el chocolate.</i></li>
+        <li><span class="es-t">gusta</span> + bezokolicznik, nawet kilka: <i>Nos gusta nadar y correr.</i></li>
+        <li><span class="es-t">gustan</span> + rzeczownik w l. mnogiej: <i>Te gustan las fresas.</i></li>
+        <li><span class="es-t">gustan</span> + kilka rzeczowników: <i>Le gustan el tenis y el fútbol.</i></li>
+      </ul>
+      <p><b>Szyk z przeczeniem:</b> no stoi przed zaimkiem. <i>A Diego <b>no le</b> gustan nada los cómics.</i></p>
+      <p><b>Stopniowanie:</b> me gusta mucho (bardzo), bastante (dość), un poco (trochę); no me gusta mucho (nie bardzo), no me gusta nada (wcale).</p>
+      <p><b>Z rzeczownikiem zawsze rodzajnik:</b> <i>Me gusta <b>el</b> boxeo</i>, nie <i>me gusta boxeo</i>.</p>
+      <p><b>Po a:</b> mí z akcentem, ti bez akcentu.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>2. Czasowniki jak gustar</summary>
+    <div class="tresc-sciagi">
+      <p>Odmieniasz je identycznie: zaimek + forma w 3. osobie (l. poj. albo mnoga).</p>
+      <div class="ramka-tabeli"><table>
+        <tr><th>Czasownik</th><th>Znaczenie</th><th>Przykład</th></tr>
+        <tr><td class="es">encantar</td><td>uwielbiać</td><td>Me encantan las cerezas.</td></tr>
+        <tr><td class="es">interesar</td><td>interesować się</td><td>¿Te interesa el boxeo?</td></tr>
+        <tr><td class="es">importar</td><td>być ważnym</td><td>¿Os importa la comida sana?</td></tr>
+        <tr><td class="es">preocupar</td><td>martwić</td><td>Me preocupa mi salud.</td></tr>
+        <tr><td class="es">molestar</td><td>przeszkadzać</td><td>¿Te molesta la música?</td></tr>
+        <tr><td class="es">doler (o→ue)</td><td>boleć</td><td>Me duele la espalda. Me duelen los pies.</td></tr>
+        <tr><td class="es">apetecer</td><td>mieć ochotę</td><td>Me apetece un helado.</td></tr>
+        <tr><td class="es">caer bien / mal</td><td>lubić / nie lubić kogoś</td><td>Me caen bien tus amigos.</td></tr>
+        <tr><td class="es">dar igual</td><td>wszystko jedno</td><td>Me da igual.</td></tr>
+        <tr><td class="es">dar vergüenza</td><td>wstydzić się</td><td>Me da vergüenza bailar.</td></tr>
+        <tr><td class="es">dar miedo</td><td>bać się</td><td>Me dan miedo las arañas.</td></tr>
+        <tr><td class="es">parecer</td><td>wydawać się</td><td>Me parece caro.</td></tr>
+        <tr><td class="es">aburrir</td><td>nudzić</td><td>Me aburre el golf.</td></tr>
+      </table></div>
+      <div class="pulapka"><b>Encantar bez mucho.</b> Me encanta już znaczy bardzo lubię. <i>Me encanta mucho</i> to błąd.</div>
+      <div class="pulapka"><b>Zwykłe czasowniki, nie jak gustar:</b> preferir (prefiero), odiar (odio), querer (quiero). <i>Prefiero el té</i>, nie <i>me prefiere</i>.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>3. Gustar i caer bien z osobami</summary>
+    <div class="tresc-sciagi">
+      <p>Gdy podoba się osoba, to ona jest podmiotem i gustar odmienia się przez 6 osób.</p>
+      <div class="ramka-tabeli"><table>
+        <tr><th>Kto się podoba</th><th>gustar</th><th>caer (bien)</th></tr>
+        <tr><td>yo</td><td class="es">gusto</td><td class="es">caigo</td></tr>
+        <tr><td>tú</td><td class="es">gustas</td><td class="es">caes</td></tr>
+        <tr><td>él / ella / usted</td><td class="es">gusta</td><td class="es">cae</td></tr>
+        <tr><td>nosotros</td><td class="es">gustamos</td><td class="es">caemos</td></tr>
+        <tr><td>vosotros</td><td class="es">gustáis</td><td class="es">caéis</td></tr>
+        <tr><td>ellos / ustedes</td><td class="es">gustan</td><td class="es">caen</td></tr>
+      </table></div>
+      <ul>
+        <li><i>(Tú) me gustas.</i> = Podobasz mi się (zauroczenie).</li>
+        <li><i>(Tú) me caes bien.</i> = Lubię cię (sympatia).</li>
+        <li><i>¿(Yo) te gusto?</i> = Podobam ci się?</li>
+        <li><i>Yo le caigo bien a tu madre.</i> = Twoja mama mnie lubi.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>4. Zgoda i niezgoda: también, tampoco</summary>
+    <div class="tresc-sciagi">
+      <div class="ramka-tabeli"><table>
+        <tr><th>Ktoś mówi</th><th>Zgadzam się</th><th>Nie zgadzam się</th></tr>
+        <tr><td>Me gusta…</td><td class="es">A mí también.</td><td class="es">A mí no.</td></tr>
+        <tr><td>No me gusta…</td><td class="es">A mí tampoco.</td><td class="es">A mí sí.</td></tr>
+        <tr><td>Prefiero / Como / Juego…</td><td class="es">Yo también.</td><td class="es">Yo no.</td></tr>
+        <tr><td>No como / Nunca juego…</td><td class="es">Yo tampoco.</td><td class="es">Yo sí.</td></tr>
+      </table></div>
+      <p>Przy gustar i podobnych zawsze <b>a mí, a nosotros…</b>. Przy zwykłych czasownikach <b>yo, nosotros…</b>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>5. Sport: jugar, hacer, practicar, montar</summary>
+    <div class="tresc-sciagi">
+      <p>Sporty łączą się z różnymi czasownikami. Na kolokwium mogą wystąpić w każdej z tych grup.</p>
+      <ul>
+        <li><span class="es-t">jugar a</span> (gry, zwykle z piłką): jugar <b>al</b> fútbol, al baloncesto, al voleibol, al balonmano, al tenis, al pádel, al golf, al ajedrez. a + el = al.</li>
+        <li><span class="es-t">hacer</span> (aktywność, dyscyplina): hacer deporte, yoga, pilates, gimnasia, natación, ciclismo, atletismo, senderismo, escalada, surf, esquí.</li>
+        <li><span class="es-t">practicar</span> (pasuje do każdego sportu, brzmi oficjalniej): practicar el boxeo, la natación, artes marciales.</li>
+        <li><span class="es-t">montar</span>: montar <b>en</b> bici, montar <b>a</b> caballo.</li>
+        <li><span class="es-t">ir</span>: ir al gimnasio, ir a la piscina, ir a correr, ir en bici.</li>
+        <li>Własny czasownik: nadar, correr, esquiar, patinar, bucear, escalar.</li>
+      </ul>
+      <div class="pulapka">Grać w = <b>jugar a</b>. Nie: jugar el fútbol, jugar fútbol (to wersja z Ameryki Łacińskiej).</div>
+      <p><b>Sporty drużynowe:</b> el fútbol, el baloncesto, el voleibol, el balonmano, el hockey. <b>Indywidualne:</b> la natación, el ciclismo, el atletismo, el esquí, el boxeo, el tenis.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>6. Jak często i dni tygodnia</summary>
+    <div class="tresc-sciagi">
+      <p>siempre (zawsze) → casi siempre → normalmente (zwykle) → a menudo / con frecuencia (często) → a veces (czasami) → de vez en cuando (od czasu do czasu) → pocas veces (rzadko) → casi nunca → nunca (nigdy)</p>
+      <ul>
+        <li>todos los días / cada día = codziennie</li>
+        <li>una vez a la semana = raz w tygodniu; dos veces al día; tres veces al mes</li>
+        <li>los fines de semana = w weekendy</li>
+        <li>por la mañana / por la tarde / por la noche</li>
+        <li><b>soler + bezokolicznik</b> = zwykle coś robić: <i>Suelo cenar a las nueve.</i></li>
+      </ul>
+      <div class="wzor">los sábados = w każdą sobotę (zwyczaj) · el sábado = w tę sobotę (raz)</div>
+      <p>Dni: lunes, martes, miércoles, jueves, viernes, sábado, domingo. Małą literą. Bez przyimka en: <i>Los domingos juego al tenis.</i></p>
+      <div class="pulapka"><b>Nunca:</b> <i>Nunca como carne</i> albo <i>No como carne nunca</i>. Gdy nunca stoi po czasowniku, przed czasownikiem musi być no.</div>
+      <p><b>Przykład z zajęć:</b> W każdą sobotę mam ochotę na czekoladę, a w niedzielę lubię jeść truskawki. → <i class="es-t">Los sábados me apetece el chocolate y los domingos me gusta comer fresas.</i></p>
+    </div>
+  </details>
+
+  <details>
+    <summary>7. Czasowniki nieregularne: mapa</summary>
+    <div class="tresc-sciagi">
+      <p><b>Zasada buta:</b> oboczność (e→ie, o→ue, u→ue, e→i) zachodzi w yo, tú, él, ellos. <b>Nosotros i vosotros zostają regularne:</b> queremos, podéis, jugamos, pedimos, os acostáis.</p>
+      <ul>
+        <li><b>e→ie:</b> querer, preferir, empezar, pensar, entender, cerrar, merendar, perder, despertarse</li>
+        <li><b>o→ue:</b> poder, volver, dormir, almorzar, soler, costar, doler, llover, acostarse</li>
+        <li><b>u→ue:</b> jugar (juego)</li>
+        <li><b>e→i:</b> pedir, servir, repetir, vestirse, seguir (sigo), elegir (elijo)</li>
+        <li><b>-go w yo:</b> hacer → hago, poner → pongo, salir → salgo, traer → traigo, caer → caigo, oír → oigo</li>
+        <li><b>-go + oboczność:</b> tener → tengo, tienes; venir → vengo, vienes; decir → digo, dices</li>
+        <li><b>-zco w yo:</b> conocer → conozco, conducir → conduzco, traducir → traduzco</li>
+        <li><b>inne yo:</b> saber → sé, dar → doy, ver → veo, estar → estoy</li>
+        <li><b>całkiem nieregularne:</b> ser (soy, eres, es, somos, sois, son), ir (voy, vas, va, vamos, vais, van)</li>
+        <li><b>-uir:</b> construir → construyo, construyes… (dodaje y)</li>
+      </ul>
+      <p>Pełne tabele odmian: zakładka <b>Czasowniki → Tabela odmian</b>.</p>
+      <div class="pulapka"><b>saber czy conocer?</b> saber = wiedzieć, umieć (sé nadar, no sé dónde está). conocer = znać osobę, miejsce (conozco a Ana, conozco Madrid).</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>8. Jedzenie i posiłki</summary>
+    <div class="tresc-sciagi">
+      <ul>
+        <li><b>desayunar</b> (el desayuno), ok. 8:00</li>
+        <li><b>almorzar / comer</b> (el almuerzo / la comida), ok. 14:00</li>
+        <li><b>merendar</b> (la merienda), ok. 17:00–18:00</li>
+        <li><b>cenar</b> (la cena), ok. 21:00</li>
+      </ul>
+      <p><b>tomar</b> = jeść, pić coś: <i>tomo un café, tomo cereales</i>. <b>tener hambre / sed</b> = być głodnym / spragnionym (nie estar).</p>
+      <p>la comida sana (zdrowe jedzenie), la comida basura (śmieciowe), la comida rápida (fast food), la dieta equilibrada, estar a dieta, engordar (tyć), adelgazar (chudnąć).</p>
+      <div class="pulapka">el pescado = ryba na talerzu, el pez = ryba w wodzie. La fruta (zbiorczo) = owoce: <i>Como mucha fruta.</i></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>9. Ciało: co gdzie nosimy</summary>
+    <div class="tresc-sciagi">
+      <div class="ramka-tabeli"><table>
+        <tr><th>Rzecz</th><th>Gdzie (en…)</th></tr>
+        <tr><td>la mochila (plecak)</td><td class="es">la espalda (plecy)</td></tr>
+        <tr><td>la pulsera, el reloj</td><td class="es">la muñeca (nadgarstek)</td></tr>
+        <tr><td>el anillo</td><td class="es">el dedo</td></tr>
+        <tr><td>los pendientes</td><td class="es">las orejas</td></tr>
+        <tr><td>el collar, la bufanda, la corbata</td><td class="es">el cuello (szyja)</td></tr>
+        <tr><td>el sombrero, la gorra, el gorro</td><td class="es">la cabeza</td></tr>
+        <tr><td>las gafas</td><td class="es">la nariz</td></tr>
+        <tr><td>los guantes</td><td class="es">las manos</td></tr>
+        <tr><td>los calcetines, los zapatos</td><td class="es">los pies</td></tr>
+        <tr><td>el cinturón</td><td class="es">la cintura (talia)</td></tr>
+        <tr><td>el bolso</td><td class="es">el hombro (ramię)</td></tr>
+      </table></div>
+      <div class="pulapka"><b>la espalda</b> to l. pojedyncza: <i>me duele la espalda</i>. <b>la mano</b> jest żeńska. <b>la muñeca</b> = nadgarstek i lalka. <b>la oreja</b> = ucho zewnętrzne, <b>el oído</b> = słuch.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>10. Pułapki, które kosztują punkty</summary>
+    <div class="tresc-sciagi">
+      <ul>
+        <li><s>Yo me gusta</s> → <b>A mí me gusta</b>.</li>
+        <li><s>Me gustan nadar</s> → <b>Me gusta nadar</b> (bezokolicznik = l. poj.).</li>
+        <li><s>Me encanta mucho</s> → <b>Me encanta</b>.</li>
+        <li><s>Me duelen la espalda</s> → <b>Me duele la espalda</b>.</li>
+        <li>Dwie rzeczy: <b>Me duelen la cabeza y la garganta.</b></li>
+        <li>A Eva y a mí → <b>nos</b>. A Ana y a ti → <b>os</b>. A usted → <b>le</b>.</li>
+        <li>Przy gustar: <s>Yo también</s> → <b>A mí también</b>.</li>
+        <li>Przy preferir, odiar, comer: <b>Yo también / Yo tampoco</b>.</li>
+        <li>jugar <b>al</b> fútbol, montar <b>en</b> bici, montar <b>a</b> caballo, hacer yoga.</li>
+        <li>vosotros bez oboczności: <b>os acostáis, jugáis, podéis, pedís</b>.</li>
+        <li><b>sé</b> (wiem) z akcentem, <b>se</b> to zaimek. <b>té</b> (herbata), <b>te</b> (cię).</li>
+        <li><b>tener hambre</b>, nie estar hambre. <b>el agua</b>, ale el agua fría.</li>
+        <li>Interesujesz się boksem? → <b>¿Te interesa el boxeo?</b> Polskie się znika.</li>
+        <li>Czy jest dla was ważne…? → <b>¿Os importa…?</b></li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ============ SŁÓWKA ============ -->
+<section class="widok" id="widok-slowka">
+  <h2>Słówka</h2>
+  <p class="opis">Wybierz kategorię. Fiszki do przeglądu, Wybierz do rozpoznawania, Wpisz do pisowni.</p>
+  <div id="kategorie"></div>
+  <div class="pasek-narzedzi">
+    <div class="pigulki" id="tryby-slowek">
+      <button class="pigulka aktywna" data-tryb="fiszki">Fiszki</button>
+      <button class="pigulka" data-tryb="lista">Lista</button>
+      <button class="pigulka" data-tryb="wybierz">Wybierz</button>
+      <button class="pigulka" data-tryb="wpisz">Wpisz PL → ES</button>
+    </div>
+    <button class="link" id="kierunek">PL → ES</button>
+  </div>
+  <div id="slowka-arena"></div>
+</section>
+
+<!-- ============ ĆWICZ ============ -->
+<section class="widok" id="widok-cwicz">
+  <div class="menu">
+    <h2>Ćwicz</h2>
+    <p class="opis">Kolejność nauki: Wybierz, potem Dopasuj pary, na końcu Wpisz w zakładce Słówka.</p>
+    <div id="menu-cwicz"></div>
+  </div>
+  <div class="arena"></div>
+</section>
+
+<!-- ============ GUSTAR ============ -->
+<section class="widok" id="widok-gustar">
+  <div class="menu">
+    <h2>Gustar i spółka</h2>
+    <div class="wzor" style="margin:8px 0 12px">(A + osoba) + me/te/le/nos/os/les + gusta / gustan</div>
+    <div class="kafle" id="menu-gustar"></div>
+  </div>
+  <div class="arena"></div>
+</section>
+
+<!-- ============ CZASOWNIKI ============ -->
+<section class="widok" id="widok-czasowniki">
+  <div class="menu">
+    <h2>Czasowniki nieregularne</h2>
+    <p class="opis">Na kolokwium: 15 zdań z luką. Wpisujesz formę w czasie teraźniejszym.</p>
+    <div class="kafle" id="menu-czasowniki"></div>
+  </div>
+  <div class="arena"></div>
+</section>
+
+<!-- ============ TŁUMACZ ============ -->
+<section class="widok" id="widok-tlumacz">
+  <div class="menu">
+    <h2>Tłumaczenie zdań PL → ES</h2>
+    <p class="opis">Aplikacja zna kilka wariantów każdego zdania. Gdy twoja wersja jest poprawna, a nie pasuje do wzoru, kliknij „Moja wersja też jest dobra”.</p>
+    <div class="kafle" id="menu-tlumacz"></div>
+  </div>
+  <div class="arena"></div>
+</section>
+
+<!-- ============ TEST ============ -->
+<section class="widok" id="widok-test">
+  <div class="menu">
+    <h2>Test</h2>
+    <p class="opis">Próbne kolokwium łączy wszystkie części: nieregularne, gustar, ciało, słówka, tłumaczenia.</p>
+    <div class="kafle" id="menu-test"></div>
+    <div class="rzad"><button class="link" id="reset">Wyczyść listę do powtórki</button></div>
+    <p class="opis" style="margin-top:6px">Wersja apki: <span id="wersja-apki"></span>. Nową wersję pobierzesz przyciskiem ze strzałką w prawym górnym rogu.</p>
+  </div>
+  <div class="arena"></div>
+</section>
+
+</main>
+
+<nav class="dol" id="nawigacja">
+  <button data-widok="widok-sciezka"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/></svg>Plan</button>
+  <button data-widok="widok-sciaga"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Ściąga</button>
+  <button data-widok="widok-slowka"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v12"/></svg>Słówka</button>
+  <button data-widok="widok-cwicz"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14.5 17l2 2 3.5-4"/></svg>Ćwicz</button>
+  <button data-widok="widok-gustar"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Gustar</button>
+  <button data-widok="widok-czasowniki"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Czasowniki</button>
+  <button data-widok="widok-tlumacz"><svg viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.8 3.5 3.2 6 6 7M11 6c-.8 3.5-3.2 6-6 7"/><path d="M13 20l4-9 4 9M14.4 17h5.2"/></svg>Tłumacz</button>
+  <button data-widok="widok-test"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Test</button>
+</nav>
+
+<script src="./baza.js"></script>
+<script src="./baza_a1.js"></script>
+<script src="./tlumacz_kroki.js"></script>
+<script src="./tlumacz_extra.js"></script>
+<script src="./lektor.js"></script>
+<script>
+(function () {
+  "use strict";
+  const SLOWKA = window.SLOWKA || [], PYT = window.PYTANIA || [], ODM = window.ODMIANA || [], KAT = window.KATEGORIE || [];
+  const LS_BLEDY = "hiszp_bledy_v1", LS_WIDOK = "hiszp_widok", LS_KIER = "hiszp_kierunek";
+  const OSOBY = ["yo", "tú", "él / ella / usted", "nosotros", "vosotros", "ellos / ustedes"];
+  const AKCENTY = ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"];
+  const ETYK = {
+    forma: "Gustar · wpisz formę czasownika",
+    zaimek: "Gustar · wpisz zaimek + formę",
+    osoby: "Gustar z osobami · wpisz formę",
+    wybor: "Który czasownik pasuje?",
+    zgoda: "Zgoda i niezgoda",
+    zdanie: "Czasownik nieregularny · wpisz formę",
+    cialo: "Ciało · wpisz część ciała",
+    mix: "Test ABCD",
+    odmiana: "Odmiana · wpisz formę",
+    slowko: "Słówko · napisz po hiszpańsku",
+    gustar: "Tłumaczenie PL → ES",
+    inne: "Tłumaczenie PL → ES",
+    wybierzS: "Wybierz po hiszpańsku",
+    sluchaj: "Posłuchaj i wybierz znaczenie",
+    pary: "Dopasuj pary",
+    nosimyP: "Gdzie to nosimy? · dopasuj",
+    nosimyA: "Gdzie to nosimy?",
+    zegarA: "Zegar · wybierz zdanie",
+    zegarB: "Zegar · wybierz zegar",
+    zegarC: "Zegar · napisz godzinę",
+    quehora: "¿Qué hora es? czy ¿A qué hora?",
+    kolejnosc: "Ułóż po kolei",
+    coPoCzym: "Co po czym?",
+    data: "Data",
+    pora: "Pora roku",
+    liczbaW: "Liczba · napisz słowem",
+    liczbaC: "Liczba · napisz cyfrą",
+    liczbaA: "Liczba · wybierz",
+    kroki: "Tłumacz krok po kroku",
+    sportP: "Sport · dopasuj czasownik",
+    sportA: "Sport · jaki czasownik?",
+    sportB: "Sport · co stoi po czasowniku?",
+    sportW: "Sport · napisz po hiszpańsku"
+  };
+  // kategorie z baza_a1.js (g: "a1") nie wchodzą do losowań na kolokwium
+  const KAT_A1 = new Set(KAT.filter(k => k.g === "a1").map(k => k.k));
+  const czyA1 = s => KAT_A1.has(s.kat);
+
+  // ---------- czasowniki: znaczenia i kategoria „Czasowniki” (budowane z ODMIANA) ----------
+  // llover nie ma w ODMIANA
+  const ZNACZ_ZAPAS = { llover: "padać deszcz" };
+  const ZNACZ = new Map(ODM.map(o => [o.v, o.pl]));
+  // „pedir, yo” → pedir; „despertar” → despertarse
+  function znaczenie(bezok) {
+    const v = String(bezok).split(",")[0].trim();
+    return ZNACZ.get(v) || ZNACZ.get(v + "se") || ZNACZ_ZAPAS[v] || "";
+  }
+  // tylko do wyświetlania: „(hacer)” → „(hacer · robić)”; dane w baza.js zostają bez zmian.
+  // Nawias w znaczeniu idzie w kwadratowy: „(estar · być [stan, miejsce])”
+  const zZnaczeniem = t => t.replace(/\(([^()]+)\)/g, (c, w) => { const z = znaczenie(w).replace(/\(([^()]*)\)/g, "[$1]"); return z ? "(" + w + " · " + z + ")" : c; });
+  const tekstPyt = p => p.zestaw === "nieregularne" ? zZnaczeniem(p.tekst) : p.tekst;
+  // czasowniki, które już są w innej kategorii: bez duplikatu, w „Czasownikach” pokazywane po es
+  const CZ_WSPOLNE = new Set();
+  if (ODM.length && !KAT.some(k => k.k === "czasowniki")) {
+    const jest = new Set(SLOWKA.map(s => s.es));
+    const nowe = ODM.map(o => ({ kat: "czasowniki", es: o.v, pl: o.pl, uw: (o.g ? o.g + " · " : "") + "yo: " + o.f[0], alt: [] }));
+    nowe.push({ kat: "czasowniki", es: "llover", pl: ZNACZ_ZAPAS.llover, uw: "o→ue · tylko 3. osoba: llueve", alt: [] });
+    for (const s of nowe) { if (jest.has(s.es)) CZ_WSPOLNE.add(s.es); else SLOWKA.push(s); }
+    const ost = KAT.reduce((m, k, i) => k.g ? m : i, -1);
+    KAT.splice(ost + 1, 0, { k: "czasowniki", n: "Czasowniki" });
+  }
+  const wKat = (s, kat) => s.kat === kat || (kat === "czasowniki" && CZ_WSPOLNE.has(s.es));
+
+  // ---------- narzędzia ----------
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const tasuj = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const losuj = (a, n) => tasuj(a).slice(0, n);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const norm = s => String(s).toLowerCase().replace(/[’‘`´]/g, "'").replace(/[¿?¡!.,;:«»"“”„()…—–\-]/g, " ").replace(/\s+/g, " ").trim();
+  const bezAkc = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const ladnie = s => s.replace(/\s+/g, " ").trim();
+
+  function rozwin(w) {
+    const m = w.match(/\[([^\[\]]*)\]/);
+    if (!m) return [w];
+    const out = [];
+    for (const opt of m[1].split("|")) {
+      for (const r of rozwin(w.slice(0, m.index) + opt + w.slice(m.index + m[0].length))) out.push(r);
+      if (out.length > 3000) break;
+    }
+    return out;
+  }
+  function wzorAlt(w) {
+    let s = w, guard = 0;
+    while (/\[[^\[\]]*\]/.test(s) && guard++ < 20) {
+      s = s.replace(/\[([^\[\]]*)\]/g, (m, a) => {
+        const o = a.split("|").map(x => x.trim());
+        const pe = o.filter(Boolean);
+        if (pe.length < o.length) return '<span class="opc">(' + pe.join(" / ") + ")</span> ";
+        return '<span class="alt">' + pe.join(" / ") + "</span> ";
+      });
+    }
+    return ladnie(s);
+  }
+
+  const cacheOdp = new Map();
+  function zbiorOdp(p) {
+    if (cacheOdp.has(p.id)) return cacheOdp.get(p.id);
+    const set = new Set();
+    p.odp.forEach(w => rozwin(w).forEach(r => set.add(norm(r))));
+    cacheOdp.set(p.id, set);
+    return set;
+  }
+  function model(p) { return p.es || ladnie(rozwin(p.odp[0])[0]); }
+  function ocen(p, txt) {
+    const u = norm(txt);
+    if (!u) return { w: "pusto" };
+    const set = zbiorOdp(p);
+    if (set.has(u)) return { w: "dobrze" };
+    const ub = bezAkc(u);
+    for (const s of set) if (bezAkc(s) === ub) return { w: "prawie", trafiony: s };
+    return { w: "zle" };
+  }
+
+  // ---------- błędy (localStorage) ----------
+  let bledy = {};
+  try { bledy = JSON.parse(localStorage.getItem(LS_BLEDY) || "{}") || {}; } catch (e) { bledy = {}; }
+  function zapiszBledy() { try { localStorage.setItem(LS_BLEDY, JSON.stringify(bledy)); } catch (e) {} odswiezLicznik(); }
+  function dodajBlad(id) { if (!id) return; bledy[id] = Date.now(); zapiszBledy(); }
+  function usunBlad(id) { if (id && bledy[id]) { delete bledy[id]; zapiszBledy(); } }
+  function odswiezLicznik() { $("#licznik-bledow").textContent = Object.keys(bledy).length; }
+
+  // ---------- generatory pytań ----------
+  function wzorSlowka(s) {
+    return [s.es].concat(s.alt || []).map(w => {
+      const m = w.match(/^(el|la|los|las) (.+)$/);
+      return m ? "[" + m[1] + " |]" + m[2] : w;
+    });
+  }
+  function pytSlowko(s) {
+    return {
+      id: "s:" + s.es, zestaw: "slowka", pod: "slowko", typ: "wpisz",
+      tekst: "<b>" + s.pl + "</b> = ___", pl: "", odp: wzorSlowka(s),
+      es: s.es, wyj: s.uw || "", rodzajnik: /^(el|la|los|las) /.test(s.es)
+    };
+  }
+  // tylko na kolokwium (Test): nigdy kategorie g:"a1"
+  const slowkaDoWpisania = kats => SLOWKA.filter(s => s.kat !== "nosimy" && !czyA1(s) && (!kats || kats.includes(s.kat))).map(pytSlowko);
+  function pytOdm(v, p) {
+    const f = v.f[p];
+    const m = f.match(/^(me|te|se|nos|os) (.+)$/);
+    return {
+      id: "o:" + v.v + ":" + p, zestaw: "odmiana", pod: "odmiana", typ: "wpisz",
+      tekst: "<b>" + v.v + "</b> · " + OSOBY[p] + " → ___",
+      pl: v.pl + " · " + v.g,
+      odp: [m ? "[" + m[1] + " |]" + m[2] : f],
+      es: f,
+      wyj: v.f.map((x, i) => i === p ? "<b>" + x + "</b>" : x).join(", ")
+    };
+  }
+  function losujOdmiane(n) {
+    const out = [], uzyte = new Set();
+    let guard = 0;
+    while (out.length < n && guard++ < 500) {
+      const v = ODM[Math.floor(Math.random() * ODM.length)];
+      const nieregularne = v.z;
+      const p = Math.random() < 0.75 ? nieregularne[Math.floor(Math.random() * nieregularne.length)] : Math.floor(Math.random() * 6);
+      const k = v.v + p;
+      if (uzyte.has(k)) continue;
+      uzyte.add(k);
+      out.push(pytOdm(v, p));
+    }
+    return out;
+  }
+  function pytanieZId(id) {
+    if (id.startsWith("s:")) {
+      const s = SLOWKA.find(x => "s:" + x.es === id);
+      if (!s) return null;
+      const n = s.kat === "nosimy" ? nosRozbij(s) : null;
+      return n ? pytNosimy(n, true) : pytSlowko(s);
+    }
+    if (id.startsWith("o:")) { const [, v, p] = id.split(":"); const o = ODM.find(x => x.v === v); return o ? pytOdm(o, +p) : null; }
+    if (id.startsWith("g:")) {
+      // pytania z generatorów (zegar, liczby, daty): id zawiera parametry, więc da się je odtworzyć
+      const [, k, ...a] = id.split(":");
+      try { return GEN[k] ? GEN[k](...a.map(Number)) : null; } catch (e) { return null; }
+    }
+    return PYT.find(x => x.id === id) || null;
+  }
+  const wg = (zestaw, pod) => PYT.filter(p => p.zestaw === zestaw && (!pod || (Array.isArray(pod) ? pod.includes(p.pod) : p.pod === pod)));
+  const zSekcja = (arr, nazwa) => arr.map(p => Object.assign({}, p, { _sekcja: nazwa }));
+
+  function probneKolokwium() {
+    return [].concat(
+      zSekcja(losuj(wg("nieregularne"), 15), "Część 1 · Czasowniki nieregularne"),
+      zSekcja(losuj(wg("gustar", ["forma", "zaimek", "osoby"]), 10), "Część 2 · Gustar i podobne"),
+      zSekcja(losuj(wg("cialo"), 5), "Część 3 · Ciało"),
+      zSekcja(losuj(slowkaDoWpisania(["owoce", "warzywa", "jedzenie", "sport"]), 5), "Część 4 · Słownictwo"),
+      zSekcja(losuj(wg("tlumacz"), 5), "Część 5 · Tłumaczenie zdań")
+    );
+  }
+  function pytaniaDoPowtorki() { return Object.keys(bledy).map(pytanieZId).filter(Boolean); }
+
+  // ---------- silnik sesji ----------
+  let aktywna = null;
+  const akcentyHTML = '<div class="akcenty">' + AKCENTY.map(a => '<button type="button" data-z="' + a + '">' + a + "</button>").join("") + "</div>";
+  const podkresl = t => t.replace("___", '<span class="luka">&nbsp;?&nbsp;</span>');
+
+  function startSesji(widok, nazwa, generator) {
+    const sekcja = document.getElementById(widok);
+    const arena = $(".arena", sekcja), menu = $(".menu", sekcja);
+    const pyt = generator();
+    // krok ścieżki: podany przez Plan albo rozpoznany po nazwie, gdy ten sam tryb odpalasz z menu
+    const krok = krokWToku || (KROKI_SC.find(k => k.nazwa === nazwa) || {}).id || null;
+    krokWToku = null;
+    if (!pyt.length) {
+      arena.innerHTML = '<div class="pusto">Brak pytań w tym trybie. Lista do powtórki jest pusta.</div><div class="rzad" style="justify-content:center"><button class="drugi" data-a="wroc">Wróć</button></div>';
+      menu.style.display = "none";
+      arena.onclick = e => { if (e.target.closest("[data-a=wroc]")) { arena.innerHTML = ""; menu.style.display = ""; } };
+      return;
+    }
+    const st = { sekcja, arena, menu, nazwa, generator, pyt, krok, i: 0, ok: 0, wyniki: [], zle: [], pomylone: [] };
+    menu.style.display = "none";
+    arena.onclick = e => klik(st, e);
+    rysuj(st);
+    window.scrollTo(0, 0);
+  }
+
+  function rysuj(st) {
+    aktywna = st;
+    st.sprawdzone = false;
+    const p = st.pyt[st.i], n = st.pyt.length;
+    let h = '<div class="sesja-gora"><span>' + (st.i + 1) + " / " + n + " · dobrze: " + st.ok + '</span><button class="link" data-a="koniec">Zakończ</button></div>';
+    h += '<div class="postep"><i style="width:' + (st.i / n * 100) + '%"></i></div>';
+    if (p._sekcja) h += '<div class="sekcja-etykieta">' + p._sekcja + "</div>";
+    h += '<div class="karta-pyt"><div class="etykieta">' + (ETYK[p.pod] || "") + "</div>";
+    if (p.typ === "abcd") {
+      st.kolejnosc = tasuj(p.opcje.map((o, i) => i));
+      h += '<div class="tresc">' + podkresl(tekstPyt(p)) + "</div>";
+      if (p.pl) h += '<div class="pl">' + p.pl + "</div>";
+      h += '<div class="opcje' + (p.siatka ? " siatka" : "") + '">' + st.kolejnosc.map((oi, k) => '<button class="opcja" data-o="' + oi + '"><span class="lit">' + "ABCD"[k] + "</span><span>" + p.opcje[oi] + "</span></button>").join("") + "</div>";
+    } else if (p.typ === "pary" || p.typ === "kolejnosc") {
+      h += rysujPlansze(st, p);
+    } else if (p.typ === "kroki") {
+      h += '<div class="karta-krok"></div>';
+    } else if (p.typ === "tlum") {
+      h += '<div class="tresc pl-zdanie">' + p.pl + "</div>";
+      h += '<textarea class="wejscie" rows="3" placeholder="Napisz po hiszpańsku…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>';
+      h += akcentyHTML;
+      h += '<div class="przyciski-pyt"><button class="glowny" data-a="sprawdz">Sprawdź</button><button class="drugi" data-a="niewiem">Pokaż odpowiedź</button></div>';
+    } else {
+      h += '<div class="tresc">' + podkresl(tekstPyt(p)) + "</div>";
+      if (p.pl) h += '<div class="pl">' + p.pl + "</div>";
+      h += '<input class="wejscie" type="text" placeholder="' + (p.cyfry ? "Wpisz cyframi" : "Wpisz odpowiedź") + '"' + (p.cyfry ? ' inputmode="numeric" pattern="[0-9]*"' : "") + ' autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">';
+      if (!p.cyfry) h += akcentyHTML;
+      h += '<div class="przyciski-pyt"><button class="glowny" data-a="sprawdz">Sprawdź</button><button class="drugi" data-a="niewiem">Nie wiem</button></div>';
+    }
+    h += '<div class="info-pyt"></div></div>';
+    st.arena.innerHTML = h;
+    if (p.mow) mow(p.mow);
+    if (p.typ === "kroki") startKrokow(st);
+    const inp = $(".wejscie", st.arena);
+    if (inp) {
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!st.sprawdzone) sprawdz(st, false); else dalej(st); }
+      });
+      setTimeout(() => inp.focus({ preventScroll: true }), 30);
+    }
+  }
+
+  function pelne(p) {
+    if (p.typ === "tlum" || p.typ === "kroki") return p.es;
+    const m = model(p);
+    if (p.krotko || p.pod === "slowko" || p.pod === "odmiana") return "<b>" + m + "</b>";
+    return tekstPyt(p).replace("___", "<b>" + m + "</b>");
+  }
+  function warianty(p) {
+    const wszystkie = new Set();
+    p.odp.forEach(w => rozwin(w).forEach(r => wszystkie.add(norm(r))));
+    if (wszystkie.size < 2) return "";
+    return '<div class="warianty">Też poprawnie: ' + p.odp.map(wzorAlt).join(" · ") + "</div>";
+  }
+
+  function sprawdz(st, poddaj) {
+    if (st.sprawdzone) return;
+    const p = st.pyt[st.i];
+    const inp = $(".wejscie", st.arena);
+    const txt = inp ? inp.value : "";
+    let r = poddaj ? { w: "zle" } : ocen(p, txt);
+    if (r.w === "pusto") { inp.focus(); return; }
+    st.sprawdzone = true;
+    if (inp) inp.readOnly = true;
+    $$(".akcenty button, [data-a=sprawdz], [data-a=niewiem]", st.arena).forEach(b => b.disabled = true);
+    let h = "";
+    if (r.w === "dobrze") {
+      st.ok++; st.wyniki[st.i] = true; usunBlad(p.id);
+      inp && inp.classList.add("ok");
+      let dop = "";
+      if (p.rodzajnik && !/^(el|la|los|las) /.test(norm(txt))) dop = '<br><span class="tusz">Zapamiętaj z rodzajnikiem: <b>' + p.es + "</b></span>";
+      h += '<div class="fb dobrze"><b>Dobrze.</b> <span class="tusz">' + pelne(p) + "</span>" + dop + "</div>";
+    } else if (r.w === "prawie") {
+      st.wyniki[st.i] = false; st.zle.push(p); dodajBlad(p.id);
+      inp && inp.classList.add("prawie");
+      h += '<div class="fb prawie"><b>Prawie. Brakuje akcentu lub ñ.</b> Poprawnie: <b>' + esc(r.trafiony) + "</b>. Na kolokwium to błąd.</div>";
+    } else {
+      st.wyniki[st.i] = false; st.zle.push(p); dodajBlad(p.id);
+      inp && inp.classList.add("zle");
+      h += '<div class="fb zle">' + (txt.trim() && !poddaj ? "Twoja odpowiedź: <s>" + esc(txt) + "</s><br>" : "") + 'Poprawnie: <span class="tusz">' + pelne(p) + "</span></div>";
+      if ((p.typ === "tlum" || p.typ === "kroki") && txt.trim() && !poddaj) h += '<div class="przyciski-pyt"><button class="drugi" data-a="uznaj">Moja wersja też jest dobra</button></div>';
+    }
+    h += warianty(p);
+    if (p.wyj) h += '<div class="wyj">' + p.wyj + "</div>";
+    h += '<div class="przyciski-pyt"><button class="glowny" data-a="dalej">Dalej →</button></div>';
+    $(".info-pyt", st.arena).innerHTML = h;
+  }
+
+  function wybierz(st, oi, btn) {
+    if (st.sprawdzone) return;
+    st.sprawdzone = true;
+    const p = st.pyt[st.i];
+    const dobrze = oi === 0;
+    $$(".opcja", st.arena).forEach(b => { if (+b.dataset.o === 0) b.classList.add("ok"); });
+    let h = "";
+    // p.usun === false: trafienie w ABCD nie zdejmuje słówka z „Nie umiem” (rozpoznanie jest łatwiejsze niż wpisanie)
+    if (dobrze) { st.ok++; st.wyniki[st.i] = true; if (p.usun !== false) usunBlad(p.id); h += '<div class="fb dobrze"><b>Dobrze.</b></div>'; }
+    else { btn.classList.add("zle"); st.wyniki[st.i] = false; st.zle.push(p); dodajBlad(p.id); h += '<div class="fb zle">Poprawnie: <b>' + (p.odpTxt || p.opcje[0]) + "</b></div>"; }
+    if (p.wyj) h += '<div class="wyj">' + p.wyj + "</div>";
+    h += '<div class="przyciski-pyt"><button class="glowny" data-a="dalej">Dalej →</button></div>';
+    $(".info-pyt", st.arena).innerHTML = h;
+  }
+
+  function dalej(st) {
+    st.i++;
+    if (st.i >= st.pyt.length) podsumowanie(st); else { rysuj(st); window.scrollTo(0, 0); }
+  }
+
+  // ---------- plansze: pary (też wiele-do-jednego) i układanie po kolei ----------
+  function rysujPlansze(st, p) {
+    st.r = { wyb: null, bledy: 0, nast: 0, zostalo: p.typ === "pary" ? p.lewe.length : p.elementy.length, zdania: [] };
+    let h = '<div class="pl" style="margin-top:0">' + p.tekst + "</div>";
+    if (p.przelacznikPl) h += '<div class="rzad" style="margin-top:8px"><button class="pigulka duza' + (nosPl ? " aktywna" : "") + '" data-a="nospl">Pokaż po polsku</button></div>';
+    const taf = (id, txt, pl) => '<button class="tafla" data-t="' + id + '">' + txt + (pl ? "<small>" + pl + "</small>" : "") + "</button>";
+    if (p.typ === "pary") {
+      h += '<div class="plansza' + (p.przelacznikPl && nosPl ? " z-pl" : "") + '"><div class="kol">' + p.lewe.map((x, i) => taf("L:" + i, x.txt, x.pl)).join("") +
+        '</div><div class="kol">' + p.prawe.map((x, i) => taf("R:" + i, x.txt, x.pl)).join("") + "</div></div>";
+      if (p.wiele) h += '<div class="zdania"></div>';
+    } else {
+      const kol = tasuj(p.elementy.map((x, i) => i));
+      h += '<div class="plansza k3">' + kol.map(i => '<button class="tafla" data-t="K:' + i + '"><i class="nr"></i>' + p.elementy[i] + "</button>").join("") + "</div>";
+    }
+    return h;
+  }
+  function blysk(el, kl) { el.classList.remove("blysk", "blysk-ok"); void el.offsetWidth; el.classList.add(kl || "blysk"); }
+  function tafla(st, el) {
+    const p = st.pyt[st.i], r = st.r;
+    if (st.sprawdzone || !r || el.classList.contains("ok")) return;
+    const [str, nr] = el.dataset.t.split(":");
+    if (p.typ === "kolejnosc") {
+      if (+nr === r.nast) {
+        el.classList.add("ok"); el.disabled = true; $(".nr", el).textContent = r.nast + 1; r.nast++;
+        if (r.nast === p.elementy.length) koniecPlanszy(st);
+      } else { r.bledy++; blysk(el); }
+      return;
+    }
+    if (!r.wyb) { r.wyb = el; el.classList.add("wybrana"); return; }
+    if (r.wyb === el) { el.classList.remove("wybrana"); r.wyb = null; return; }
+    if (r.wyb.dataset.t[0] === str) { r.wyb.classList.remove("wybrana"); r.wyb = el; el.classList.add("wybrana"); return; }
+    const L = str === "L" ? el : r.wyb, R = str === "R" ? el : r.wyb;
+    L.classList.remove("wybrana"); R.classList.remove("wybrana"); r.wyb = null;
+    const lw = p.lewe[+L.dataset.t.slice(2)], pw = p.prawe[+R.dataset.t.slice(2)];
+    if (lw.klucz === pw.klucz) {
+      L.classList.add("ok"); L.disabled = true;
+      if (p.wiele) blysk(R, "blysk-ok"); else { R.classList.add("ok"); R.disabled = true; }
+      r.zostalo--;
+      if (lw.zd) {
+        r.zdania.push(lw.zd);
+        $(".zdania", st.arena).innerHTML = r.zdania.map(z => "<div>" + z + "</div>").join("");
+      }
+      if (!r.zostalo) koniecPlanszy(st);
+    } else {
+      r.bledy++; blysk(L); blysk(R);
+      if (lw.s) {
+        dodajBlad(lw.id || "s:" + lw.s.es);
+        if (!st.pomylone.some(x => x.s === lw.s)) st.pomylone.push({ s: lw.s, l: lw.txt, r: p.prawe.find(x => x.klucz === lw.klucz).txt });
+      }
+    }
+  }
+  function koniecPlanszy(st) {
+    const p = st.pyt[st.i], r = st.r;
+    st.sprawdzone = true;
+    const bez = r.bledy === 0;
+    st.wyniki[st.i] = bez;
+    if (bez) st.ok++; else if (p.typ === "kolejnosc") st.zle.push(p);
+    let h = bez ? '<div class="fb dobrze"><b>Bez pomyłki.</b></div>' : '<div class="fb prawie">Pomyłki w tej rundzie: <b>' + r.bledy + "</b>.</div>";
+    if (p.typ === "kolejnosc") h += '<div class="wyj">' + (p.elementyPl ? p.elementy.map((e, i) => "<b>" + e + "</b> = " + p.elementyPl[i]).join("<br>") : p.elementy.join(", ")) + "</div>";
+    h += '<div class="przyciski-pyt"><button class="glowny" data-a="dalej">Dalej →</button></div>';
+    $(".info-pyt", st.arena).innerHTML = h;
+  }
+
+  function podsumowanie(st) {
+    aktywna = null;
+    const n = st.wyniki.length || st.pyt.length;
+    const ile = st.wyniki.filter(x => x !== undefined).length;
+    const proc = ile ? Math.round(st.ok / ile * 100) : 0;
+    const plansze = st.pyt[0].typ === "pary";
+    let h = (st.krok ? wynikKroku(st, ile, proc) : "") + '<div class="karta-pyt"><div class="etykieta">' + st.nazwa + '</div><div class="wynik-duzy">' + st.ok + " / " + ile + "</div>";
+    if (plansze) h += '<div class="pl">Rundy bez pomyłki. Pomylone pary: ' + st.pomylone.length + (ile < st.pyt.length ? " · przerwano po " + ile + " z " + st.pyt.length : "") + "</div>";
+    else h += '<div class="pl">' + proc + "% poprawnych" + (ile < st.pyt.length ? " · przerwano po " + ile + " z " + st.pyt.length : "") + "</div>";
+    const sekcje = {};
+    st.pyt.forEach((p, i) => { if (!p._sekcja || st.wyniki[i] === undefined) return; const s = sekcje[p._sekcja] || (sekcje[p._sekcja] = [0, 0]); s[1]++; if (st.wyniki[i]) s[0]++; });
+    const ks = Object.keys(sekcje);
+    if (ks.length) h += '<div class="sekcje-wynik">' + ks.map(k => "<div><span>" + k + "</span><b>" + sekcje[k][0] + " / " + sekcje[k][1] + "</b></div>").join("") + "</div>";
+    h += '<div class="rzad">';
+    if (st.zle.length) h += '<button class="glowny" data-a="bledne">Powtórz błędne (' + st.zle.length + ")</button>";
+    if (plansze && st.pomylone.length && st.pyt[0].ponow) h += '<button class="glowny" data-a="pomylone">Jeszcze raz tylko pomylone (' + st.pomylone.length + ")</button>";
+    h += '<button class="drugi" data-a="jeszcze">Nowa runda</button><button class="drugi" data-a="wroc">Menu</button></div></div>';
+    if (st.zle.length) {
+      h += '<div class="grupa-etykieta">Do poprawy</div><div class="lista-bledow">' + st.zle.map(p => {
+        const pyt = p.opisTxt || (p.typ === "tlum" || p.typ === "kroki" ? p.pl : p.typ === "abcd" ? podkresl(tekstPyt(p)) : (p.pod === "slowko" ? p.tekst.replace(" = ___", "") : podkresl(tekstPyt(p))));
+        const odp = p.odpTxt || (p.typ === "abcd" ? p.opcje[0] : p.typ === "kolejnosc" ? p.elementy.join(", ") : model(p));
+        return '<div class="blad">' + pyt + '<br><span class="odp">' + odp + "</span></div>";
+      }).join("") + "</div>";
+    }
+    if (plansze && st.pomylone.length) {
+      h += '<div class="grupa-etykieta">Pomylone pary</div><div class="lista-bledow">' +
+        st.pomylone.map(x => '<div class="blad">' + x.l + '<br><span class="odp">' + x.r + "</span></div>").join("") + "</div>";
+    }
+    st.arena.innerHTML = h;
+    window.scrollTo(0, 0);
+  }
+
+  function klik(st, e) {
+    const z = e.target.closest("[data-z]");
+    if (z) {
+      // luki mają kilka pól: znak trafia do ostatnio używanego
+      const inp = st.ostPole && st.arena.contains(st.ostPole) && !st.ostPole.readOnly ? st.ostPole : $(".wejscie", st.arena);
+      wstawZnak(inp, z.dataset.z);
+      return;
+    }
+    const ko = e.target.closest("[data-ko]");
+    if (ko) { wybierzKrok(st, +ko.dataset.ko, ko); return; }
+    const kl = e.target.closest("[data-kl]");
+    if (kl) { klocek(st, kl); return; }
+    const o = e.target.closest("[data-o]");
+    if (o) { wybierz(st, +o.dataset.o, o); return; }
+    const t = e.target.closest("[data-t]");
+    if (t) { tafla(st, t); return; }
+    const a = e.target.closest("[data-a]");
+    if (!a) return;
+    const akcja = a.dataset.a;
+    if (akcja === "mow") { const p = st.pyt[st.i]; if (p && p.mow) mow(p.mow); }
+    else if (akcja.startsWith("krok-")) akcjaKroku(st, akcja);
+    else if (akcja === "nospl") {
+      nosPl = !nosPl;
+      a.classList.toggle("aktywna", nosPl);
+      const pl = $(".plansza", st.arena); if (pl) pl.classList.toggle("z-pl", nosPl);
+    }
+    else if (akcja === "pomylone") { const w = st.pomylone.map(x => x.s), f = st.pyt[0].ponow; startSesji(st.sekcja.id, st.nazwa.replace(/ · pomylone$/, "") + " · pomylone", () => f(w)); }
+    else if (akcja === "sprawdz") sprawdz(st, false);
+    else if (akcja === "niewiem") sprawdz(st, true);
+    else if (akcja === "dalej") dalej(st);
+    else if (akcja === "uznaj") {
+      st.ok++; st.wyniki[st.i] = true; st.zle.pop(); usunBlad(st.pyt[st.i].id);
+      a.parentNode.innerHTML = '<div class="fb dobrze"><b>Uznane.</b> Porównaj jeszcze raz z wzorem powyżej.</div>';
+    }
+    else if (akcja === "koniec") { if (st.i > 0 || st.sprawdzone || st.pomylone.length) podsumowanie(st); else wroc(st); }
+    else if (akcja === "bledne") { const z2 = st.zle.slice(); startSesji(st.sekcja.id, st.nazwa + " · błędne", () => tasuj(z2)); }
+    else if (akcja === "jeszcze") startSesji(st.sekcja.id, st.nazwa, st.generator);
+    else if (akcja === "wroc") wroc(st);
+    else if (akcja === "sciezka") { wroc(st); przejdzDo("widok-sciezka"); }
+    else if (akcja === "sciezka-dalej") { wroc(st); const k = nastepnyKrok(); if (k) uruchomKrok(k); else przejdzDo("widok-sciezka"); }
+    else if (akcja === "sciezka-pomin") { ustawKrok(st.krok, { stan: "pom" }); wroc(st); przejdzDo("widok-sciezka"); }
+  }
+  function wstawZnak(inp, znak) {
+    if (!inp || inp.readOnly) return;
+    const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, a) + znak + inp.value.slice(b);
+    inp.focus();
+    inp.setSelectionRange(a + znak.length, a + znak.length);
+  }
+  function wroc(st) { aktywna = null; st.arena.innerHTML = ""; st.arena.onclick = null; st.menu.style.display = ""; budujMenu(); window.scrollTo(0, 0); }
+
+  // przytrzymanie Entera po sprawdzeniu ABCD
+  document.addEventListener("keydown", e => {
+    if (!aktywna || e.key !== "Enter") return;
+    if (document.activeElement && document.activeElement.classList.contains("wejscie")) return;
+    if (aktywna.sprawdzone) { e.preventDefault(); dalej(aktywna); }
+  });
+  // akcenty nie zabierają fokusu z pola (klawiatura na telefonie zostaje)
+  document.addEventListener("mousedown", e => { if (e.target.closest(".akcenty button")) e.preventDefault(); });
+  document.addEventListener("touchstart", e => { if (e.target.closest(".akcenty button")) { e.preventDefault(); e.target.closest(".akcenty button").click(); } }, { passive: false });
+
+  // ---------- menu trybów ----------
+  function kafel(tytul, opis, fn, glowny) {
+    const b = document.createElement("button");
+    b.className = "kafel" + (glowny ? " glowny-kafel" : "");
+    b.innerHTML = "<b>" + tytul + "</b><span>" + opis + "</span>";
+    b.onclick = fn;
+    return b;
+  }
+  function budujMenu() {
+    const g = $("#menu-gustar"); g.innerHTML = "";
+    const gw = wg("gustar");
+    g.append(
+      kafel("Mix: 15 pytań", "Wpisywanie form, wybór czasownika, también / tampoco", () => startSesji("widok-gustar", "Gustar · mix", () => losuj(gw, 15)), true),
+      kafel("Wpisz formę czasownika (" + wg("gustar", "forma").length + ")", "Zaimek jest podany: A vosotros os ___ (gustar) las verduras.", () => startSesji("widok-gustar", "Gustar · forma", () => tasuj(wg("gustar", "forma")))),
+      kafel("Wpisz zaimek + formę (" + wg("gustar", "zaimek").length + ")", "Jak na kolokwium: A nosotros ___ (gustar) comer fruta.", () => startSesji("widok-gustar", "Gustar · zaimek + forma", () => tasuj(wg("gustar", "zaimek")))),
+      kafel("Gustar z osobami (" + wg("gustar", "osoby").length + ")", "me gustas, te gusto, me caes bien", () => startSesji("widok-gustar", "Gustar · osoby", () => tasuj(wg("gustar", "osoby")))),
+      kafel("Który czasownik? (" + wg("gustar", "wybor").length + ")", "encantar, doler, molestar, apetecer, caer bien, dar igual…", () => startSesji("widok-gustar", "Który czasownik", () => tasuj(wg("gustar", "wybor")))),
+      kafel("Zgoda i niezgoda (" + wg("gustar", "zgoda").length + ")", "a mí también / tampoco / sí / no vs yo también", () => startSesji("widok-gustar", "Zgoda i niezgoda", () => tasuj(wg("gustar", "zgoda")))),
+      kafel("Wszystkie gustar (" + gw.length + ")", "Cała pula po kolei w losowej kolejności", () => startSesji("widok-gustar", "Gustar · wszystkie", () => tasuj(gw)))
+    );
+
+    const c = $("#menu-czasowniki"); c.innerHTML = "";
+    const nz = wg("nieregularne");
+    c.append(
+      kafel("Kolokwium: 15 zdań", "Losowe 15 zdań z luką, jak na teście", () => startSesji("widok-czasowniki", "Nieregularne · 15 zdań", () => losuj(nz, 15)), true),
+      kafel("Wszystkie zdania (" + nz.length + ")", "Cała pula zdań o jedzeniu, sporcie, rutynie", () => startSesji("widok-czasowniki", "Nieregularne · wszystkie", () => tasuj(nz))),
+      kafel("Odmiana: trening (20)", "Czasownik + osoba → forma. Głównie formy nieregularne", () => startSesji("widok-czasowniki", "Odmiana", () => losujOdmiane(20))),
+      kafel("Tabela odmian (" + ODM.length + " czasowników)", "Pełna odmiana w presente, formy nieregularne pogrubione", () => pokazTabele())
+    );
+
+    const t = $("#menu-tlumacz"); t.innerHTML = "";
+    const tl = wg("tlumacz");
+    if (Object.keys(KROKI).length) t.append(blokKroki());
+    t.append(
+      kafel("10 losowych zdań", "Mieszanka: gustar, sport, jedzenie, ciało, częstotliwość", () => startSesji("widok-tlumacz", "Tłumaczenia · 10", () => losuj(tl, 10)), true),
+      kafel("Tylko gustar i spółka (" + tl.filter(p => p.pod === "gustar").length + ")", "interesar, importar, apetecer, doler, caer bien…", () => startSesji("widok-tlumacz", "Tłumaczenia · gustar", () => tasuj(tl.filter(p => p.pod === "gustar")))),
+      kafel("Bez gustar (" + tl.filter(p => p.pod !== "gustar").length + ")", "Sport, częstotliwość, nieregularne, jedzenie", () => startSesji("widok-tlumacz", "Tłumaczenia · inne", () => tasuj(tl.filter(p => p.pod !== "gustar")))),
+      kafel("Wszystkie (" + tl.length + ")", "Cała pula", () => startSesji("widok-tlumacz", "Tłumaczenia · wszystkie", () => tasuj(tl)))
+    );
+    if (WLASNE.length) t.append(kafel("Napisz własne zdanie (" + WLASNE.length + ")", "Zadanie, twoje zdanie, wzór i lista kontrolna. Kopiujesz całość do sprawdzenia.", () => pokazWlasne()));
+
+    budujCwicz();
+
+    const s = $("#menu-test"); s.innerHTML = "";
+    const ileB = Object.keys(bledy).length;
+    s.append(
+      kafel("Próbne kolokwium (40 pytań)", "15 nieregularnych · 10 gustar · 5 ciało · 5 słówek · 5 tłumaczeń", () => startSesji("widok-test", "Próbne kolokwium", probneKolokwium), true),
+      kafel("Test ABCD (20)", "Mieszanka wszystkiego w formie zamkniętej", () => startSesji("widok-test", "Test ABCD", () => losuj(wg("abcd").concat(wg("gustar", ["wybor", "zgoda"])), 20))),
+      kafel("Ciało: gdzie nosimy? (10)", "La mochila se lleva en… la espalda", () => startSesji("widok-test", "Ciało", () => losuj(wg("cialo"), 10))),
+      kafel("Słówka: wpisz po hiszpańsku (20)", "Owoce, warzywa, jedzenie, sport, ciało", () => startSesji("widok-test", "Słówka", () => losuj(slowkaDoWpisania(["owoce", "warzywa", "jedzenie", "sport", "cialo"]), 20))),
+      kafel("Do powtórki (" + ileB + ")", "Wszystko, co pomyliłeś w dowolnym trybie", () => startSesji("widok-test", "Do powtórki", () => tasuj(pytaniaDoPowtorki())))
+    );
+  }
+
+  function pokazTabele() {
+    const sekcja = $("#widok-czasowniki"), arena = $(".arena", sekcja), menu = $(".menu", sekcja);
+    menu.style.display = "none";
+    let h = '<div class="sesja-gora"><span>Tabela odmian · presente</span><button class="link" data-a="wroc">Wróć</button></div>';
+    h += '<p class="opis">Pogrubione formy są nieregularne. Kolejność: yo, tú, él · nosotros, vosotros, ellos.</p><div class="siatka-odm">';
+    h += ODM.map(v => {
+      const fo = [0, 3, 1, 4, 2, 5].map(i => "<span><i>" + ["yo", "tú", "él", "nos.", "vos.", "ellos"][i] + "</i> " + (v.z.includes(i) ? "<b>" + v.f[i] + "</b>" : v.f[i]) + "</span>").join("");
+      return '<div class="odm"><div class="grupa">' + v.g + "</div><h4>" + v.v + " <small>· " + v.pl + '</small></h4><div class="formy">' + fo + "</div></div>";
+    }).join("");
+    h += '</div><div class="rzad"><button class="drugi" data-a="wroc">Wróć</button></div>';
+    arena.innerHTML = h;
+    arena.onclick = e => { if (e.target.closest("[data-a=wroc]")) { arena.innerHTML = ""; menu.style.display = ""; window.scrollTo(0, 0); } };
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- słówka ----------
+  const sl = { kat: "owoce", tryb: "fiszki", kier: localStorage.getItem(LS_KIER) || "pl", talia: [], i: 0, odkryta: false, nieumiane: [] };
+  function slowaZKat(kat) {
+    if (kat === "wszystko") return SLOWKA.slice();
+    if (kat === "powtorki") return SLOWKA.filter(s => bledy["s:" + s.es]);
+    return SLOWKA.filter(s => wKat(s, kat));
+  }
+  function slowaKategorii() { return slowaZKat(sl.kat); }
+  const nazwaKat = k => k === "powtorki" ? "Nie umiem" : k === "wszystko" ? "Wszystko" : (KAT.find(x => x.k === k) || { n: k }).n;
+  // pigułki kategorii w grupach: Kolokwium (bez g) i Powtórka A1 (g === "a1")
+  function htmlKategorii(akt, filtr) {
+    const ok = filtr || (() => true);
+    const pig = (k, n, c) => '<button class="pigulka' + (k === akt ? " aktywna" : "") + '" data-k="' + k + '">' + n + " <small>" + c + "</small></button>";
+    const grupa = lista => lista.map(k => ({ k: k.k, n: k.n, c: SLOWKA.filter(s => wKat(s, k.k) && ok(s)).length })).filter(x => x.c > 0).map(x => pig(x.k, x.n, x.c)).join("");
+    let h = '<div class="pigulki">' + pig("powtorki", "Nie umiem", SLOWKA.filter(s => bledy["s:" + s.es] && ok(s)).length) + pig("wszystko", "Wszystko", SLOWKA.filter(ok).length) + "</div>";
+    const kol = grupa(KAT.filter(k => !k.g)), a1 = grupa(KAT.filter(k => k.g));
+    if (kol) h += '<div class="grupa-etykieta mala">Kolokwium</div><div class="pigulki">' + kol + "</div>";
+    if (a1) h += '<div class="grupa-etykieta mala">Powtórka A1</div><div class="pigulki">' + a1 + "</div>";
+    return h;
+  }
+  function rysujKategorie() {
+    const k = $("#kategorie"), przew = $$(".pigulki", k).map(r => r.scrollLeft);
+    k.innerHTML = htmlKategorii(sl.kat);
+    $$(".pigulki", k).forEach((r, i) => { r.scrollLeft = przew[i] || 0; });
+    const akt = $(".pigulka.aktywna", k);
+    if (akt && !przew.length) { const r = akt.parentNode; r.scrollLeft = Math.max(0, akt.offsetLeft - r.offsetLeft - 40); }
+  }
+  function rysujSlowka() {
+    rysujKategorie();
+    $$("#tryby-slowek .pigulka").forEach(b => b.classList.toggle("aktywna", b.dataset.tryb === sl.tryb));
+    $("#kierunek").textContent = sl.kier === "pl" ? "PL → ES" : "ES → PL";
+    $("#kierunek").style.visibility = sl.tryb === "fiszki" ? "visible" : "hidden";
+    const ar = $("#slowka-arena");
+    const lista = slowaKategorii();
+    if (!lista.length) { ar.innerHTML = '<div class="pusto">Pusto. Słówka oznaczone „Nie umiem” trafiają tutaj.</div>'; return; }
+    if (sl.tryb === "lista") {
+      ar.innerHTML = '<div class="ramka-tabeli"><table><tr><th>Hiszpański</th><th>Polski</th></tr>' + lista.map(s =>
+        '<tr><td class="es">' + s.es + (s.alt.length ? '<span class="uw">też: ' + s.alt.join(", ") + "</span>" : "") + "</td><td>" + s.pl + (s.uw ? '<span class="uw">' + s.uw + "</span>" : "") + "</td></tr>").join("") + "</table></div>";
+      return;
+    }
+    if (sl.tryb === "wybierz") {
+      ar.innerHTML = '<div class="rzad"><button class="glowny" id="start-wybierz">Start: ' + Math.min(20, lista.length) + " słówek</button></div>" +
+        '<p class="opis" style="margin-top:10px">Widzisz słowo po polsku i wybierasz hiszpańskie z czterech. Opcje są z tej samej kategorii.</p>';
+      $("#start-wybierz").onclick = () => {
+        const kat = sl.kat;
+        przejdzDo("widok-cwicz");
+        startSesji("widok-cwicz", "Wybierz · " + nazwaKat(kat), () => sesjaWybierz(kat));
+      };
+      return;
+    }
+    if (sl.tryb === "wpisz") {
+      ar.innerHTML = '<div class="rzad"><button class="glowny" id="start-wpisz">Start: ' + Math.min(20, lista.filter(s => s.kat !== "nosimy").length) + " słówek</button></div>" +
+        (sl.kat === "nosimy" ? '<p class="opis" style="margin-top:10px">Dla „Co gdzie nosimy” użyj zakładki Ćwicz, tryb „Gdzie to nosimy?”.</p>' : "");
+      $("#start-wpisz").onclick = () => {
+        const pyt = losuj(lista.filter(s => s.kat !== "nosimy").map(pytSlowko), 20);
+        if (!pyt.length) return;
+        przejdzDo("widok-test");
+        startSesji("widok-test", "Słówka · " + (KAT.find(k => k.k === sl.kat) || { n: sl.kat === "powtorki" ? "nie umiem" : "wszystko" }).n, () => pyt);
+      };
+      return;
+    }
+    // fiszki
+    if (!sl.talia.length || sl.taliaKat !== sl.kat) { sl.talia = tasuj(lista); sl.taliaKat = sl.kat; sl.i = 0; sl.odkryta = false; sl.nieumiane = []; }
+    if (sl.i >= sl.talia.length) {
+      ar.innerHTML = '<div class="karta-pyt" style="margin-top:12px"><div class="wynik-duzy">Koniec talii</div><div class="pl">Nie umiem: ' + sl.nieumiane.length + " z " + sl.talia.length + '</div><div class="rzad">' +
+        (sl.nieumiane.length ? '<button class="glowny" id="tylko-nie">Tylko nieumiane (' + sl.nieumiane.length + ")</button>" : "") + '<button class="drugi" id="od-nowa">Od nowa</button></div></div>';
+      const tn = $("#tylko-nie"); if (tn) tn.onclick = () => { sl.talia = tasuj(sl.nieumiane); sl.i = 0; sl.nieumiane = []; sl.odkryta = false; rysujSlowka(); };
+      $("#od-nowa").onclick = () => { sl.talia = []; rysujSlowka(); };
+      return;
+    }
+    const s = sl.talia[sl.i];
+    const przod = sl.kier === "pl" ? s.pl : s.es, tyl = sl.kier === "pl" ? s.es : s.pl;
+    // głośnik tylko gdy hiszpańska strona jest już widoczna (inaczej zdradza odpowiedź)
+    const glos = glosEs && (sl.kier === "es" || sl.odkryta) ? '<button class="glosnik" id="glosnik" aria-label="Posłuchaj">' + IKONA_GLOS + "</button>" : "";
+    ar.innerHTML = '<div class="pl" style="margin-top:10px">' + (sl.i + 1) + " / " + sl.talia.length + '</div><div class="fiszka" id="fiszka">' + glos + '<div class="przod">' + przod + "</div>" +
+      (sl.odkryta ? '<div class="tyl">' + tyl + "</div>" + (s.alt.length ? '<div class="uw">też: ' + s.alt.join(", ") + "</div>" : "") + (s.uw ? '<div class="uw">' + s.uw + "</div>" : "") : '<div class="podpowiedz">Dotknij, żeby odkryć</div>') + "</div>" +
+      (sl.odkryta ? '<div class="fiszka-przyciski"><button class="nie-umiem" id="nie">Nie umiem</button><button class="umiem" id="tak">Umiem</button></div>' : "");
+    $("#fiszka").onclick = () => { sl.odkryta = !sl.odkryta; rysujSlowka(); };
+    const gl = $("#glosnik"); if (gl) gl.onclick = e => { e.stopPropagation(); mow(mowTxt(s)); };
+    if (sl.odkryta) {
+      $("#nie").onclick = () => { dodajBlad("s:" + s.es); sl.nieumiane.push(s); sl.i++; sl.odkryta = false; rysujSlowka(); };
+      $("#tak").onclick = () => { usunBlad("s:" + s.es); sl.i++; sl.odkryta = false; rysujSlowka(); };
+    }
+  }
+  $("#kategorie").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; sl.kat = b.dataset.k; sl.talia = []; rysujSlowka(); });
+  $("#tryby-slowek").addEventListener("click", e => { const b = e.target.closest("[data-tryb]"); if (!b) return; sl.tryb = b.dataset.tryb; rysujSlowka(); });
+  $("#kierunek").addEventListener("click", () => { sl.kier = sl.kier === "pl" ? "es" : "pl"; try { localStorage.setItem(LS_KIER, sl.kier); } catch (e) {} sl.odkryta = false; rysujSlowka(); });
+
+  // =====================================================================
+  // ---------- ĆWICZ: generatory pytań i tryby ----------
+  // =====================================================================
+  const IKONA_GLOS = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  let nosPl = false;
+  const esTxt = s => s.es.split(" → ")[0].trim();
+  const plTxt = s => s.pl.split(" → ")[0].trim();
+  const mowTxt = s => esTxt(s).replace(/\([^)]*\)/g, " ").replace(/\s*\/\s*/g, ", ").replace(/\s+/g, " ").trim();
+  const duza = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const zdanie = t => duza(t) + ".";
+
+  // --- głos: speechSynthesis z systemowym głosem hiszpańskim (na iPhonie działa offline) ---
+  let glosEs = null;
+  function znajdzGlos() {
+    if (!("speechSynthesis" in window)) return null;
+    let v = [];
+    try { v = window.speechSynthesis.getVoices() || []; } catch (e) { v = []; }
+    const es = v.filter(x => /^es([-_]|$)/i.test(x.lang || ""));
+    return es.find(x => /^es[-_]es$/i.test(x.lang)) || es[0] || null;
+  }
+  function odswiezGlos() {
+    const g = znajdzGlos(), zmiana = !!g !== !!glosEs;
+    glosEs = g;
+    if (!zmiana) return;
+    budujCwicz();
+    if ($("#widok-slowka").classList.contains("aktywny") && sl.tryb === "fiszki") rysujSlowka();
+  }
+  function mow(t) {
+    if (!glosEs || !t) return;
+    try {
+      const s = window.speechSynthesis;
+      s.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.voice = glosEs; u.lang = glosEs.lang; u.rate = 0.9;
+      s.speak(u);
+    } catch (e) {}
+  }
+
+  // --- wspólne: dystraktory, rundy ---
+  const kluczeSlowa = s => ["es:" + norm(esTxt(s)), "pl:" + norm(plTxt(s))];
+  function unikalne(lista, klucze) {
+    const kl = klucze || kluczeSlowa, widz = new Set();
+    return lista.filter(x => { const k = kl(x); if (k.some(z => widz.has(z))) return false; k.forEach(z => widz.add(z)); return true; });
+  }
+  // dzieli listę na rundy po `rozmiar`; ostatnią, niepełną dopełnia z puli (bez powtórek etykiet w rundzie)
+  function podzielNaRundy(lista, rozmiar, pula, klucze) {
+    const out = [];
+    for (let i = 0; i < lista.length; i += rozmiar) out.push(lista.slice(i, i + rozmiar));
+    const ost = out[out.length - 1];
+    if (ost && ost.length < rozmiar) {
+      const zajete = new Set(ost.flatMap(klucze));
+      for (const x of tasuj(pula || [])) {
+        if (ost.length >= rozmiar) break;
+        const k = klucze(x);
+        if (ost.includes(x) || k.some(z => zajete.has(z))) continue;
+        ost.push(x); k.forEach(z => zajete.add(z));
+      }
+    }
+    return out;
+  }
+  // dystraktory z tej samej kategorii (uczą rozróżniania); gdy za mało, z reszty bazy
+  function dystrSlowa(s, pole, ile) {
+    const zly = x => x === s || kluczeSlowa(x).some(k => kluczeSlowa(s).includes(k)) || (s.alt || []).some(a => norm(a) === norm(esTxt(x)));
+    // czasownik dostaje dystraktory z innych czasowników, także gdy siedzi w innej kategorii
+    const kat = CZ_WSPOLNE.has(s.es) ? "czasowniki" : s.kat;
+    let kand = tasuj(SLOWKA.filter(x => wKat(x, kat) && !zly(x)));
+    if (kand.length < ile) kand = kand.concat(tasuj(SLOWKA.filter(x => !wKat(x, kat) && !zly(x))));
+    const out = [], widz = new Set([norm(pole(s))]);
+    for (const x of kand) {
+      const t = norm(pole(x));
+      if (widz.has(t)) continue;
+      widz.add(t); out.push(x);
+      if (out.length >= ile) break;
+    }
+    return out;
+  }
+
+  // --- 7. Wybierz (ABCD słówek) ---
+  function pytWybierz(s, usun) {
+    return {
+      id: "s:" + s.es, zestaw: "cwicz", pod: "wybierzS", typ: "abcd", usun,
+      tekst: "<b>" + plTxt(s) + "</b>", pl: "",
+      opcje: [esTxt(s)].concat(dystrSlowa(s, esTxt, 3).map(esTxt)),
+      wyj: s.uw || "", opisTxt: plTxt(s), odpTxt: esTxt(s)
+    };
+  }
+  const sesjaWybierz = kat => losuj(slowaZKat(kat), 20).map(s => pytWybierz(s, kat === "powtorki"));
+
+  // --- 6. Usłysz i wybierz ---
+  function pytSluchaj(s, usun) {
+    return {
+      id: "s:" + s.es, zestaw: "cwicz", pod: "sluchaj", typ: "abcd", usun, mow: mowTxt(s),
+      tekst: '<button class="glosnik-duzy" type="button" data-a="mow">' + IKONA_GLOS + "Posłuchaj jeszcze raz</button>",
+      opcje: [plTxt(s)].concat(dystrSlowa(s, plTxt, 3).map(plTxt)),
+      wyj: "<b>" + esTxt(s) + "</b> = " + plTxt(s), opisTxt: esTxt(s), odpTxt: plTxt(s)
+    };
+  }
+  const sesjaSluchaj = kat => losuj(slowaZKat(kat), 15).map(s => pytSluchaj(s, kat === "powtorki"));
+
+  // --- 1. Dopasuj pary ---
+  function rundyPar(slowa, pula) {
+    return podzielNaRundy(slowa, 5, pula, kluczeSlowa).map(gr => ({
+      id: null, zestaw: "cwicz", pod: "pary", typ: "pary",
+      tekst: "Dotknij słowa po polsku, potem jego tłumaczenia.",
+      lewe: tasuj(gr.map((s, i) => ({ s, txt: plTxt(s), klucz: i }))),
+      prawe: tasuj(gr.map((s, i) => ({ txt: esTxt(s), klucz: i }))),
+      ponow: w => rundyPar(unikalne(tasuj(w)), pula)
+    }));
+  }
+  function sesjaPary(kat) {
+    const pula = unikalne(tasuj(slowaZKat(kat)));
+    return pula.length < 2 ? [] : rundyPar(pula.slice(0, 20), pula);
+  }
+
+  // --- 2. Gdzie to nosimy? ---
+  function nosRozbij(s) {
+    const a = s.es.split(" → "), b = s.pl.split(" → ");
+    if (a.length !== 2) return null; // llevar, ponerse
+    return { s, rzecz: a[0].trim(), miejsce: a[1].trim(), rzeczPl: (b[0] || "").trim(), miejscePl: (b[1] || "").trim() };
+  }
+  const NOS = SLOWKA.filter(s => s.kat === "nosimy").map(nosRozbij).filter(Boolean);
+  const zdanieNos = n => "Llevo " + n.rzecz + " " + n.miejsce + ".";
+  function pytNosimy(n, usun) {
+    const inne = Array.from(new Set(NOS.map(x => x.miejsce))).filter(m => m !== n.miejsce);
+    return {
+      id: "s:" + n.s.es, zestaw: "cwicz", pod: "nosimyA", typ: "abcd", usun,
+      tekst: "¿Dónde llevas <b>" + n.rzecz + "</b>?", pl: n.rzeczPl,
+      opcje: [n.miejsce].concat(losuj(inne, 3)),
+      wyj: "<b>" + zdanieNos(n) + "</b> " + n.rzeczPl + " → " + n.miejscePl,
+      opisTxt: "¿Dónde llevas " + n.rzecz + "?", odpTxt: n.miejsce
+    };
+  }
+  function rundyNosimy(lista, pula) {
+    const kl = n => ["r:" + norm(n.rzecz)];
+    return podzielNaRundy(lista, 6, pula, kl).map(gr => {
+      const miejsca = [];
+      gr.forEach(n => { if (!miejsca.some(m => m.miejsce === n.miejsce)) miejsca.push(n); });
+      return {
+        id: null, zestaw: "cwicz", pod: "nosimyP", typ: "pary", wiele: true, przelacznikPl: true,
+        tekst: "Dotknij rzeczy, potem miejsca. Jedno miejsce pasuje do kilku rzeczy.",
+        lewe: tasuj(gr.map(n => ({ s: n.s, txt: n.rzecz, pl: n.rzeczPl, klucz: n.miejsce, zd: zdanieNos(n) }))),
+        prawe: tasuj(miejsca.map(n => ({ txt: n.miejsce, pl: n.miejscePl, klucz: n.miejsce }))),
+        ponow: w => rundyNosimy(tasuj(w.map(nosRozbij).filter(Boolean)), pula)
+      };
+    });
+  }
+
+  // --- Sport: jaki czasownik? Grupy jak w Ściądze (sekcja 5). Practicar pasuje wszędzie, więc nie jest grupą. ---
+  const GRUPY_SPORT = {
+    jugar: { txt: "jugar a…", pl: "grać w" },
+    hacer: { txt: "hacer…", pl: "uprawiać, robić" },
+    montar: { txt: "montar…", pl: "jeździć na / konno" },
+    ir: { txt: "ir a…", pl: "chodzić na / do" },
+    wlasny: { txt: "własny czasownik", pl: "nado, corro, esquío" }
+  };
+  // reszta: co stoi po czasowniku · odp: wzory do wpisywania · luka: [zdanie, opcje] dla ABCD z przyimkiem
+  const SPJ = (es, pl, plZd, odpX, bezPractico) => {
+    const n = es.replace(/^el /, "");
+    return { g: "jugar", es, pl, plZd, zd: "Juego al " + n + ".", reszta: "al " + n,
+      odp: ["[yo |]juego al " + odpX].concat(bezPractico ? [] : ["[yo |]practico [el |]" + odpX]),
+      luka: ["Juego ___ " + n + ".", ["al", "el", "a", "—"]] };
+  };
+  const SPH = (es, pl, plZd, ekstra) => {
+    const art = es.split(" ")[0], n = es.replace(/^(el|la) /, "");
+    return { g: "hacer", es, pl, plZd, zd: "Hago " + n + ".", reszta: n,
+      odp: ["[yo |]hago " + n, "[yo |]practico " + (n === "deporte" ? "" : "[" + art + " |]") + n].concat(ekstra || []),
+      luka: ["Hago ___ " + n + ".", ["—", art, art === "la" ? "a la" : "al", "a"]] };
+  };
+  const SPORTY = [
+    SPJ("el fútbol", "piłka nożna", "Gram w piłkę nożną.", "fútbol"),
+    SPJ("el baloncesto", "koszykówka", "Gram w koszykówkę.", "baloncesto"),
+    SPJ("el voleibol", "siatkówka", "Gram w siatkówkę.", "[voleibol|vóley]"),
+    SPJ("el balonmano", "piłka ręczna", "Gram w piłkę ręczną.", "balonmano"),
+    SPJ("el tenis", "tenis", "Gram w tenisa.", "tenis"),
+    SPJ("el pádel", "padel", "Gram w padla.", "pádel"),
+    SPJ("el golf", "golf", "Gram w golfa.", "golf"),
+    SPJ("el ajedrez", "szachy", "Gram w szachy.", "ajedrez", true),
+    SPJ("el hockey", "hokej", "Gram w hokeja.", "hockey"),
+    SPJ("el tenis de mesa", "tenis stołowy", "Gram w tenisa stołowego.", "[tenis de mesa|pimpón|ping pong]"),
+    SPH("el deporte", "sport", "Uprawiam sport."),
+    SPH("el yoga", "joga", "Uprawiam jogę."),
+    SPH("el pilates", "pilates", "Robię pilates."),
+    SPH("la gimnasia", "gimnastyka", "Robię gimnastykę."),
+    SPH("la natación", "pływanie", "Uprawiam pływanie.", ["[yo |]nado"]),
+    SPH("el ciclismo", "kolarstwo", "Uprawiam kolarstwo."),
+    SPH("el atletismo", "lekkoatletyka", "Uprawiam lekkoatletykę."),
+    SPH("el senderismo", "turystyka piesza", "Uprawiam turystykę pieszą."),
+    SPH("la escalada", "wspinaczka", "Uprawiam wspinaczkę.", ["[yo |]escalo"]),
+    SPH("el surf", "surfing", "Uprawiam surfing."),
+    SPH("el esquí", "narciarstwo", "Uprawiam narciarstwo.", ["[yo |]esquío"]),
+    SPH("el boxeo", "boks", "Trenuję boks."),
+    { g: "montar", es: "la bici", pl: "rower", plZd: "Jeżdżę na rowerze.", zd: "Monto en bici.", reszta: "en bici",
+      odp: ["[yo |]monto en [bici|bicicleta]", "[yo |]voy en [bici|bicicleta]"], luka: ["Monto ___ bici.", ["en", "a", "al", "—"]] },
+    { g: "montar", es: "el caballo", pl: "koń", plZd: "Jeżdżę konno.", zd: "Monto a caballo.", reszta: "a caballo", odp: ["[yo |]monto a caballo"] },
+    { g: "ir", es: "el gimnasio", pl: "siłownia", plZd: "Chodzę na siłownię.", zd: "Voy al gimnasio.", reszta: "al gimnasio",
+      odp: ["[yo |]voy al gimnasio"], luka: ["Voy ___ gimnasio.", ["al", "a", "el", "en el"]] },
+    { g: "ir", es: "la piscina", pl: "basen", plZd: "Chodzę na basen.", zd: "Voy a la piscina.", reszta: "a la piscina",
+      odp: ["[yo |]voy a la piscina"], luka: ["Voy ___ piscina.", ["a la", "al", "en la", "la"]] },
+    { g: "ir", es: "a correr", pl: "biegać", plZd: "Chodzę biegać.", zd: "Voy a correr.", reszta: "a correr", bezPlanszy: true,
+      odp: ["[yo |]voy a correr"], luka: ["Voy ___ correr.", ["a", "al", "—", "de"]], czOpc: ["voy", "hago", "monto", "practico"] },
+    { g: "wlasny", es: "nadar", pl: "pływać", plZd: "Pływam.", zd: "Nado.", odp: ["[yo |]nado"], zdOpc: ["Nado.", "Hago nadar.", "Voy nadar.", "Juego al nadar."] },
+    { g: "wlasny", es: "correr", pl: "biegać", plZd: "Biegam.", zd: "Corro.", odp: ["[yo |]corro"], zdOpc: ["Corro.", "Hago correr.", "Voy correr.", "Juego al correr."] },
+    { g: "wlasny", es: "esquiar", pl: "jeździć na nartach", plZd: "Jeżdżę na nartach.", zd: "Esquío.", odp: ["[yo |]esquío", "[yo |]hago esquí"], zdOpc: ["Esquío.", "Hago esquiar.", "Voy esquiar.", "Juego al esquí."] }
+  ];
+  // opcje czasownika bez practico tam, gdzie byłby poprawny, i bez voy przy en bici / a caballo / al fútbol (to też bywa poprawne)
+  const CZ_OPC = { jugar: ["juego", "hago", "monto", "practico"], hacer: ["hago", "juego", "monto", "voy"], montar: ["monto", "juego", "hago", "practico"], ir: ["voy", "juego", "hago", "monto"] };
+  const CZAS_SPORT = ["Los sábados", "Los domingos", "Los lunes", "Todos los días", "Los fines de semana", "Dos veces a la semana", "A veces"];
+  const WYJ_SPORT = {
+    jugar: "Gry: <b>jugar a</b> (u→ue: juego). a + el = <b>al</b>: juego al fútbol. Nie: juego el fútbol, juego fútbol, hago fútbol.",
+    hacer: "<b>hacer</b> + dyscyplina bez rodzajnika: hago yoga, hago natación. Practicar też pasuje.",
+    montar: "<b>montar en</b> bici, <b>montar a</b> caballo. Monto, bez zmian w temacie.",
+    ir: "<b>ir a</b> (voy): voy al gimnasio, voy a la piscina, voy a correr. a + el = al.",
+    wlasny: "Własny czasownik, bez hacer: nado, corro, esquío."
+  };
+  function pytSportA(i) {
+    const x = SPORTY[i];
+    if (!x) return null;
+    const baza = { id: "g:sa:" + i, zestaw: "cwicz", pod: "sportA", typ: "abcd", wyj: WYJ_SPORT[x.g] };
+    if (x.zdOpc) return Object.assign(baza, { tekst: "<b>" + x.plZd + "</b>", pl: "Wybierz poprawne zdanie.", opcje: x.zdOpc });
+    return Object.assign(baza, { tekst: CZAS_SPORT[Math.floor(Math.random() * CZAS_SPORT.length)] + " ___ " + x.reszta + ".", pl: x.pl, opcje: x.czOpc || CZ_OPC[x.g] });
+  }
+  function pytSportB(i) {
+    const x = SPORTY[i];
+    if (!x || !x.luka) return null;
+    return { id: "g:sb:" + i, zestaw: "cwicz", pod: "sportB", typ: "abcd", tekst: x.luka[0], pl: x.pl,
+      opcje: x.luka[1].map(o => o === "—" ? "— (bez słowa)" : o), wyj: WYJ_SPORT[x.g] };
+  }
+  function pytSportW(i) {
+    const x = SPORTY[i];
+    if (!x) return null;
+    return { id: "g:sw:" + i, zestaw: "cwicz", pod: "sportW", typ: "wpisz", krotko: true,
+      tekst: "<b>" + x.plZd + "</b>", pl: "Napisz po hiszpańsku.", odp: x.odp, es: x.zd, wyj: WYJ_SPORT[x.g] };
+  }
+  function rundySport(lista, pula) {
+    return podzielNaRundy(lista, 6, pula, x => ["s:" + x.es]).map(gr => ({
+      id: null, zestaw: "cwicz", pod: "sportP", typ: "pary", wiele: true, przelacznikPl: true,
+      tekst: "Dotknij sportu, potem czasownika. Jeden czasownik pasuje do kilku sportów.",
+      lewe: tasuj(gr.map(x => ({ s: x, id: "g:sa:" + SPORTY.indexOf(x), txt: x.es, pl: x.pl, klucz: x.g, zd: x.zd }))),
+      prawe: tasuj(Array.from(new Set(gr.map(x => x.g))).map(g => ({ txt: GRUPY_SPORT[g].txt, pl: GRUPY_SPORT[g].pl, klucz: g }))),
+      ponow: w => rundySport(tasuj(w), pula)
+    }));
+  }
+  // każda runda: 2 gry, 2 dyscypliny z hacer, 2 z montar / ir / własny czasownik
+  function sesjaSportPlansza() {
+    const na = SPORTY.filter(x => !x.bezPlanszy);
+    const j = tasuj(na.filter(x => x.g === "jugar")), h = tasuj(na.filter(x => x.g === "hacer")), m = tasuj(na.filter(x => x.g !== "jugar" && x.g !== "hacer"));
+    const lista = [];
+    for (let r = 0; r < 4; r++) lista.push(j[2 * r], j[2 * r + 1], h[2 * r], h[2 * r + 1], m[(2 * r) % m.length], m[(2 * r + 1) % m.length]);
+    return rundySport(lista.filter(Boolean), na);
+  }
+  function sesjaSportAbcd() {
+    const pula = SPORTY.map((x, i) => () => pytSportA(i)).concat(SPORTY.map((x, i) => x.luka ? () => pytSportB(i) : null).filter(Boolean));
+    return losuj(pula, 12).map(f => f());
+  }
+  const sesjaSportPisz = () => losuj(SPORTY.map((x, i) => i), 10).map(pytSportW);
+
+  // --- 3. Zegar ---
+  const GODZ = ["doce", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once"];
+  const MINUTY = { 5: "cinco", 10: "diez", 15: "cuarto", 20: "veinte", 25: "veinticinco", 30: "media" };
+  const minSlowo = m => MINUTY[m] || liczba(m);
+  function godzinaRdzen(h) { const n = ((h % 12) + 12) % 12; return n === 1 ? "es la una" : "son las " + GODZ[n]; }
+  // h: 0–23, m: 0–59. Po 30 minutach: następna godzina + menos.
+  function godzinaSlownie(h, m) {
+    if (m === 0) return godzinaRdzen(h);
+    if (m <= 30) return godzinaRdzen(h) + " y " + minSlowo(m);
+    return godzinaRdzen(h + 1) + " menos " + minSlowo(60 - m);
+  }
+  const PORY_DNIA = "[ de la mañana| de la tarde| de la noche| de la madrugada| del mediodía|]";
+  function wzoryGodziny(h, m) {
+    const g = godzinaSlownie(h, m);
+    const w = [g + (m === 0 ? "[ en punto|]" : "") + PORY_DNIA];
+    if (m === 0 && h % 12 === 0) w.push("es mediodía", "es medianoche"); // zegar 12-godzinny: 12:00 i 0:00 wyglądają tak samo
+    return w;
+  }
+  const czasTxt = (h, m) => h + ":" + String(m).padStart(2, "0");
+  const nh = x => ((x - 1) % 12 + 12) % 12 + 1; // godzina na tarczy 1–12
+  function zegarSVG(h, m) {
+    const pkt = (kat, L) => { const r = kat * Math.PI / 180; return [(50 + L * Math.sin(r)).toFixed(2), (50 - L * Math.cos(r)).toFixed(2)]; };
+    let s = '<svg viewBox="0 0 100 100" role="img" aria-label="Zegar"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#1a222b" stroke-width="2.4"/>';
+    for (let i = 0; i < 60; i++) {
+      const g = i % 5 === 0, a = pkt(i * 6, 44), b = pkt(i * 6, g ? 38.5 : 41.5);
+      s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + (g ? "#1a222b" : "#98a1ad") + '" stroke-width="' + (g ? 2 : 0.8) + '" stroke-linecap="round"/>';
+    }
+    for (let i = 1; i <= 12; i++) {
+      const c = pkt(i * 30, 31);
+      s += '<text x="' + c[0] + '" y="' + c[1] + '" dy="0.35em" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a222b" font-family="-apple-system, Helvetica, Arial, sans-serif">' + i + "</text>";
+    }
+    const hw = pkt(((h % 12) + m / 60) * 30, 21), mw = pkt(m * 6, 35);
+    s += '<line x1="50" y1="50" x2="' + hw[0] + '" y2="' + hw[1] + '" stroke="#1a222b" stroke-width="4.6" stroke-linecap="round"/>';
+    s += '<line x1="50" y1="50" x2="' + mw[0] + '" y2="' + mw[1] + '" stroke="#8a4a24" stroke-width="2.8" stroke-linecap="round"/>';
+    return s + '<circle cx="50" cy="50" r="3" fill="#1a222b"/></svg>';
+  }
+  function wyjGodziny(h, m) {
+    const t = [];
+    if (m > 30) t.push("Po 30 minutach liczysz do następnej godziny: <b>menos " + minSlowo(60 - m) + "</b>.");
+    if (nh(m > 30 ? h + 1 : h) === 1) t.push("Pierwsza: <b>es la una</b>. Pozostałe godziny: <b>son las…</b>");
+    if (m === 15 || m === 45) t.push("15 minut = <b>cuarto</b>.");
+    if (m === 30) t.push("30 minut = <b>media</b>.");
+    if (m === 0 && h % 12 === 0) t.push("Też poprawnie: <b>es mediodía</b> (południe), <b>es medianoche</b> (północ).");
+    return t.join(" ");
+  }
+  // typowe błędy: y/menos, es/son, la una/las una, cuarto/media, godzina ±1
+  function dystrGodziny(h, m) {
+    const dobre = new Set();
+    wzoryGodziny(h, m).forEach(w => rozwin(w).forEach(r => dobre.add(norm(r))));
+    const g = godzinaSlownie(h, m), k = [];
+    if (m > 0 && m < 30) k.push(godzinaRdzen(h) + " menos " + minSlowo(m));
+    if (m > 30) k.push(godzinaRdzen(h + 1) + " y " + minSlowo(60 - m), godzinaRdzen(h) + " menos " + minSlowo(60 - m));
+    if (/ y cuarto$/.test(g)) k.push(g.replace(/cuarto$/, "media"));
+    if (/ y media$/.test(g)) k.push(g.replace(/media$/, "cuarto"));
+    if (/^es la una/.test(g)) k.push(g.replace(/^es la una/, "son las una"), g.replace(/^es la una/, "es las una"));
+    else k.push(g.replace(/^son las/, "es las"));
+    k.push(godzinaSlownie(h + 1, m), godzinaSlownie(h - 1, m));
+    const out = [], dodaj = x => { const n = norm(x); if (!dobre.has(n) && !out.some(o => norm(o) === n)) out.push(x); };
+    tasuj(k).forEach(dodaj);
+    for (let i = 1; out.length < 3 && i < 12; i++) dodaj(godzinaSlownie(h + i, (m + 15) % 60));
+    return out.slice(0, 3);
+  }
+  function pytZegarA(h, m) {
+    const g = godzinaSlownie(h, m);
+    return {
+      id: "g:za:" + h + ":" + m, zestaw: "cwicz", pod: "zegarA", typ: "abcd",
+      tekst: '<div class="zegar-duzy">' + zegarSVG(h, m) + "</div>¿Qué hora es?",
+      opcje: [zdanie(g)].concat(dystrGodziny(h, m).map(zdanie)),
+      wyj: wyjGodziny(h, m), opisTxt: "Zegar " + czasTxt(h, m), odpTxt: zdanie(g)
+    };
+  }
+  function dystrCzasy(h, m, poz) {
+    const k = [[nh(h + 1), m], [nh(h - 1), m]];
+    if (m > 0 && m < 30) k.push([nh(h - 1), 60 - m]); // y czytane jak menos: 3:15 ↔ 2:45
+    if (m > 30) k.push([nh(h + 1), 60 - m]); // menos czytane jak y: 2:40 ↔ 3:20
+    if (m === 15 || m === 45) k.push([h, 30]);
+    if (m === 30) k.push([h, 15], [h, 0]);
+    if (m === 0) k.push([h, 30], [nh(h - 1), 30]);
+    const out = [], dodaj = c => { if (!(c[0] === h && c[1] === m) && !out.some(o => o[0] === c[0] && o[1] === c[1])) out.push(c); };
+    tasuj(k).forEach(dodaj);
+    for (let i = 0; out.length < 3 && i < 50; i++) dodaj(losujCzasy(poz || 3, 1)[0]);
+    return out.slice(0, 3);
+  }
+  function pytZegarB(h, m) {
+    const g = zdanie(godzinaSlownie(h, m));
+    const poz = m % 15 ? 3 : m % 30 ? 2 : 1;
+    return {
+      id: "g:zb:" + h + ":" + m, zestaw: "cwicz", pod: "zegarB", typ: "abcd", siatka: true,
+      tekst: "<b>" + g + "</b>", pl: "Który zegar pokazuje tę godzinę?",
+      opcje: [zegarSVG(h, m)].concat(dystrCzasy(h, m, poz).map(c => zegarSVG(c[0], c[1]))),
+      wyj: wyjGodziny(h, m), opisTxt: g, odpTxt: czasTxt(h, m)
+    };
+  }
+  function pytZegarC(h, m) {
+    return {
+      id: "g:zc:" + h + ":" + m, zestaw: "cwicz", pod: "zegarC", typ: "wpisz", krotko: true,
+      tekst: '<div class="zegar-duzy">' + zegarSVG(h, m) + "</div>¿Qué hora es?",
+      pl: "Napisz całe zdanie, np. son las tres y cuarto. Pora dnia jest opcjonalna.",
+      odp: wzoryGodziny(h, m), es: godzinaSlownie(h, m),
+      wyj: wyjGodziny(h, m), opisTxt: "Zegar " + czasTxt(h, m)
+    };
+  }
+  const MIN_POZ = { 1: [0, 30], 2: [0, 15, 30, 45], 3: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55] };
+  function losujCzasy(poz, n) {
+    const wsz = [];
+    for (let h = 1; h <= 12; h++) (MIN_POZ[poz] || MIN_POZ[2]).forEach(m => wsz.push([h, m]));
+    return losuj(wsz, n);
+  }
+  // ¿Qué hora es? (która jest teraz) vs ¿A qué hora…? (o której coś się dzieje)
+  const QH = [
+    ["¿Qué hora es?", ["Son las tres.", "A las tres.", "Es las tres.", "Son a las tres."], ""],
+    ["¿Qué hora es?", ["Es la una.", "Son las una.", "A la una.", "Es las una."], "Teraz jest 13:00."],
+    ["¿A qué hora empieza la clase?", ["A las nueve.", "Son las nueve.", "En las nueve.", "A la nueve."], ""],
+    ["¿A qué hora comes?", ["Como a las dos.", "Como son las dos.", "Como en las dos.", "Como las dos."], ""],
+    ["¿A qué hora cenas?", ["Ceno a las nueve.", "Ceno es las nueve.", "Ceno en las nueve.", "Ceno a nueve."], ""],
+    ["___ las ocho y cuarto.", ["Son", "Es", "A", "En"], "Teraz jest 8:15."],
+    ["___ la una y media.", ["Es", "Son", "A", "Está"], "Teraz jest 1:30."],
+    ["La película empieza ___ las diez.", ["a", "en", "son", "es"], ""],
+    ["Tengo clase ___ la una.", ["a", "en", "es", "son"], ""],
+    ["¿___ hora sales de casa? Salgo a las siete.", ["A qué", "Qué", "En qué", "Cuál"], ""]
+  ];
+  function pytQH(i) {
+    const q = QH[i];
+    return {
+      id: "g:qh:" + i, zestaw: "cwicz", pod: "quehora", typ: "abcd", tekst: q[0], opcje: q[1], pl: q[2],
+      wyj: "<b>¿Qué hora es?</b> pyta, która jest teraz: <b>Son las tres. Es la una.</b> <b>¿A qué hora…?</b> pyta, o której coś się dzieje: <b>A las tres. A la una.</b>"
+    };
+  }
+
+  // --- 4. Miesiące, dni, daty, pory roku ---
+  const SEK_DOM = {
+    miesiace: [["enero", "styczeń"], ["febrero", "luty"], ["marzo", "marzec"], ["abril", "kwiecień"], ["mayo", "maj"], ["junio", "czerwiec"], ["julio", "lipiec"], ["agosto", "sierpień"], ["septiembre", "wrzesień"], ["octubre", "październik"], ["noviembre", "listopad"], ["diciembre", "grudzień"]],
+    dni: [["lunes", "poniedziałek"], ["martes", "wtorek"], ["miércoles", "środa"], ["jueves", "czwartek"], ["viernes", "piątek"], ["sábado", "sobota"], ["domingo", "niedziela"]],
+    pory: [["la primavera", "wiosna"], ["el verano", "lato"], ["el otoño", "jesień"], ["el invierno", "zima"]],
+    czest: [["siempre", "zawsze"], ["casi siempre", "prawie zawsze"], ["a menudo", "często"], ["a veces", "czasami"], ["pocas veces", "rzadko"], ["casi nunca", "prawie nigdy"], ["nunca", "nigdy"]]
+  };
+  const SEK = {};
+  Object.keys(SEK_DOM).forEach(k => {
+    const z = window.SEKWENCJE && window.SEKWENCJE[k], dl = SEK_DOM[k].length;
+    const ok = k !== "czest" && Array.isArray(z) && z.length === dl && z.every(x => x && typeof x.es === "string" && x.es.trim());
+    const bezRodz = t => k === "pory" ? t.trim() : t.trim().replace(/^(el|la|los|las) /, "");
+    SEK[k] = ok ? z.map(x => ({ es: bezRodz(x.es), pl: x.pl || "" })) : SEK_DOM[k].map(([es, pl]) => ({ es, pl }));
+  });
+  function pytKolejnosc(co) {
+    const l = SEK[co];
+    return {
+      id: null, zestaw: "cwicz", pod: "kolejnosc", typ: "kolejnosc",
+      tekst: "Dotykaj po kolei, zaczynając od <b>" + l[0].es + "</b>.", elementy: l.map(x => x.es), elementyPl: l.map(x => x.pl),
+      opisTxt: co === "miesiace" ? "Miesiące po kolei" : co === "czest" ? "Od zawsze do nigdy" : "Dni tygodnia po kolei"
+    };
+  }
+  // li: 0 miesiące, 1 dni · kier: 0 después, 1 antes
+  function pytCoPoCzym(li, idx, kier) {
+    const l = SEK[li ? "dni" : "miesiace"], n = l.length;
+    if (!(idx >= 0 && idx < n)) return null;
+    const at = d => l[((idx + d) % n + n) % n];
+    const dobra = at(kier ? -1 : 1);
+    const kand = [at(kier ? 1 : -1)].concat(tasuj([at(kier ? -2 : 2), at(kier ? 2 : -2), at(3), at(-3)]));
+    const opcje = [dobra.es];
+    kand.forEach(x => { if (opcje.length < 4 && x !== l[idx] && !opcje.includes(x.es)) opcje.push(x.es); });
+    const kto = li ? "¿Qué día va " + (kier ? "antes" : "después") + " del <b>" + l[idx].es + "</b>?" : "¿Qué mes va " + (kier ? "antes" : "después") + " de <b>" + l[idx].es + "</b>?";
+    return {
+      id: "g:pp:" + li + ":" + idx + ":" + kier, zestaw: "cwicz", pod: "coPoCzym", typ: "abcd", tekst: kto,
+      pl: "después de = po, antes de = przed", opcje,
+      wyj: l[idx].es + " (" + l[idx].pl + ") → <b>" + dobra.es + "</b> (" + dobra.pl + ")"
+    };
+  }
+  function sesjaCoPoCzym() {
+    const wsz = [];
+    for (let i = 0; i < 12; i++) for (let k = 0; k < 2; k++) wsz.push([0, i, k]);
+    for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) wsz.push([1, i, k]);
+    const m = losuj(wsz.filter(x => !x[0]), 8), d = losuj(wsz.filter(x => x[0]), 4);
+    return tasuj(m.concat(d)).map(x => pytCoPoCzym(x[0], x[1], x[2]));
+  }
+  // Wielka powtórka: częstotliwość, miesiące, dni. Klocki i kolejność na zmianę.
+  function sesjaKiedy() {
+    const czest = unikalne(tasuj(slowaZKat("czest").filter(s => !/^el (lunes|martes|miércoles|jueves|viernes|sábado|domingo)$/.test(s.es))));
+    const mies = SEK.miesiace.map(m => m.es);
+    const miesS = unikalne(tasuj(slowaZKat("miesiace").filter(s => mies.includes(s.es))));
+    let w = [pytKolejnosc("czest")];
+    if (czest.length >= 5) w = w.concat(rundyPar(czest.slice(0, 10), czest));
+    w.push(pytKolejnosc("miesiace"));
+    if (miesS.length >= 5) w = w.concat(rundyPar(miesS.slice(0, 10), miesS));
+    w = w.concat(sesjaCoPoCzym().slice(0, 5));
+    w.push(pytKolejnosc("dni"));
+    if (czest.length > 10) w = w.concat(rundyPar(czest.slice(10, 20), czest));
+    w = w.concat(sesjaDaty(false).slice(0, 4));
+    w.push(pytKolejnosc("czest"));
+    return w.filter(Boolean);
+  }
+  const DNI_MIES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const dataTxt = (d, mi) => d + "." + String(mi + 1).padStart(2, "0");
+  const dataSlownie = (d, mi) => "el " + liczba(d) + " de " + SEK.miesiace[mi].es;
+  // mylone pary dni: dos/doce, tres/trece, cuatro/catorce, seis/dieciséis…
+  const MYL_DZIEN = { 1: [21, 11], 2: [12, 22], 3: [13, 23], 4: [14, 24], 5: [15, 25], 6: [16, 7], 7: [17, 6], 8: [18], 9: [19], 10: [2, 12], 11: [1, 12], 12: [2, 20], 13: [3, 30], 14: [4, 24], 15: [5, 25], 16: [6, 17], 17: [7, 16], 18: [8], 19: [9], 20: [12, 2], 21: [1, 31], 22: [2, 12], 23: [3, 13], 24: [4, 14], 25: [5, 15], 26: [6, 16], 27: [7, 17], 28: [8, 18], 29: [9, 19], 30: [13, 3], 31: [21, 30] };
+  function okDaty(d, mi) { return mi >= 0 && mi < 12 && d >= 1 && d <= DNI_MIES[mi]; }
+  function wyjDaty(d) {
+    return d === 1 ? "Pierwszy dzień miesiąca: <b>el uno</b> albo <b>el primero</b>. Oba są poprawne." : "Data: <b>el</b> + liczba + <b>de</b> + miesiąc. Miesiące małą literą.";
+  }
+  function pytDataA(d, mi) {
+    if (!okDaty(d, mi)) return null;
+    const dobra = d === 1 && Math.random() < 0.5 ? "el primero de " + SEK.miesiace[mi].es : dataSlownie(d, mi);
+    const zleDni = tasuj((MYL_DZIEN[d] || []).concat([d + 1, d - 1]).filter(x => x >= 1 && x <= 31 && x !== d)).map(x => dataSlownie(x, mi));
+    const zleMies = tasuj([mi + 1, mi - 1, mi + 2].map(x => (x + 12) % 12).filter(x => x !== mi)).map(x => dataSlownie(d, x));
+    const opcje = [dobra];
+    const dodaj = x => { if (opcje.length < 4 && !opcje.includes(x) && !(d === 1 && /(primero|uno) de /.test(x) && x.endsWith(" de " + SEK.miesiace[mi].es))) opcje.push(x); };
+    dodaj(zleDni[0]); dodaj(zleMies[0]); tasuj(zleDni.slice(1).concat(zleMies.slice(1))).forEach(dodaj);
+    return {
+      id: "g:da:" + d + ":" + mi, zestaw: "cwicz", pod: "data", typ: "abcd",
+      tekst: "<b>" + dataTxt(d, mi) + "</b>", pl: "Wybierz datę słowami.", opcje, wyj: wyjDaty(d)
+    };
+  }
+  function pytDataW(d, mi) {
+    if (!okDaty(d, mi)) return null;
+    return {
+      id: "g:dw:" + d + ":" + mi, zestaw: "cwicz", pod: "data", typ: "wpisz", krotko: true,
+      tekst: "<b>" + dataTxt(d, mi) + "</b> = ___", pl: "Napisz datę słowami, np. el catorce de diciembre.",
+      odp: ["[el |]" + (d === 1 ? "[uno|primero]" : liczba(d)) + " de " + SEK.miesiace[mi].es], es: dataSlownie(d, mi), wyj: wyjDaty(d)
+    };
+  }
+  function sesjaDaty(wpisz) {
+    const wsz = [];
+    for (let mi = 0; mi < 12; mi++) for (let d = 1; d <= DNI_MIES[mi]; d++) wsz.push([d, mi]);
+    const trudne = [1, 12, 14, 16, 21, 22, 23, 26, 31];
+    const t = losuj(wsz.filter(x => trudne.includes(x[0])), 5), reszta = losuj(wsz.filter(x => !trudne.includes(x[0])), 5);
+    return tasuj(t.concat(reszta)).map(x => wpisz ? pytDataW(x[0], x[1]) : pytDataA(x[0], x[1]));
+  }
+  // tylko miesiące jednoznaczne (półkula północna)
+  const PORA_MIES = { 0: "invierno", 1: "invierno", 3: "primavera", 4: "primavera", 6: "verano", 7: "verano", 9: "otoño", 10: "otoño" };
+  const poraEs = kl => SEK.pory.find(x => x.es.includes(kl)) || { es: kl, pl: "" };
+  function pytPora(mi) {
+    const kl = PORA_MIES[mi];
+    if (!kl) return null;
+    const dobra = poraEs(kl), m = SEK.miesiace[mi];
+    return {
+      id: "g:pr:" + mi, zestaw: "cwicz", pod: "pora", typ: "abcd",
+      tekst: "<b>" + m.es + "</b> → ___", pl: "Pora roku na półkuli północnej.",
+      opcje: [dobra.es].concat(["primavera", "verano", "otoño", "invierno"].filter(x => x !== kl).map(x => poraEs(x).es)),
+      wyj: m.es + " (" + m.pl + ") → <b>" + dobra.es + "</b>" + (dobra.pl ? " (" + dobra.pl + ")" : "")
+    };
+  }
+
+  // --- 5. Liczby 0–100 ---
+  const JEDN = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince",
+    "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+  const DZIES = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+  function liczba(n) {
+    if (n === 100) return "cien";
+    if (n < 30) return JEDN[n];
+    const d = Math.floor(n / 10), j = n % 10;
+    return DZIES[d] + (j ? " y " + JEDN[j] : "");
+  }
+  const PULAPKI_L = { 2: [12], 12: [2, 20], 3: [13], 13: [3, 30], 4: [14, 40], 14: [4, 40], 5: [15, 50], 15: [5, 50], 6: [7, 16], 7: [6, 17], 16: [6, 17], 17: [7, 16], 20: [12, 2], 30: [13, 3], 40: [14, 4], 50: [15, 5], 60: [70, 16], 70: [60, 17], 100: [10, 90] };
+  function pulapkiL(n) {
+    const k = (PULAPKI_L[n] || []).slice(), d = Math.floor(n / 10), j = n % 10;
+    if (d === 6 && j) k.push(70 + j);
+    if (d === 7 && j) k.push(60 + j);
+    if (j === 6 && n > 20) k.push(n + 1);
+    if (j === 7 && n > 20) k.push(n - 1);
+    return k;
+  }
+  const LICZBY_PULAPKI = [2, 6, 7, 12, 13, 14, 15, 16, 17, 21, 22, 23, 26, 31, 60, 66, 67, 70, 76, 77, 100];
+  function losujLiczby(zakres, n) {
+    const out = new Set(losuj(LICZBY_PULAPKI.filter(x => x <= zakres), Math.round(n * 0.4)));
+    for (let g = 0; out.size < n && g < 1000; g++) out.add(Math.floor(Math.random() * (zakres + 1)));
+    return tasuj(Array.from(out));
+  }
+  function wyjLiczby(n) {
+    const t = [];
+    if (n >= 16 && n <= 19) t.push("16–19 piszesz razem: dieciséis, diecisiete, dieciocho, diecinueve.");
+    if (n >= 21 && n <= 29) t.push("21–29 piszesz razem: veintiuno, veintidós, veintitrés…");
+    if ([16, 22, 23, 26].includes(n)) t.push("Akcent: <b>" + liczba(n) + "</b>.");
+    if (n > 30 && n < 100 && n % 10) t.push("Od 31 piszesz osobno z y: treinta y uno, " + liczba(n) + ".");
+    if (n === 100) t.push("100 = <b>cien</b>.");
+    const d = Math.floor(n / 10);
+    if (d === 6 || d === 7) t.push("sesenta = 60, setenta = 70.");
+    if ([2, 12].includes(n)) t.push("dos = 2, doce = 12.");
+    if ([6, 7].includes(n % 10) && n !== 0) t.push("seis = 6, siete = 7.");
+    return t.join(" ");
+  }
+  function pytLiczbaW(n) {
+    if (!(n >= 0 && n <= 100)) return null;
+    return {
+      id: "g:lw:" + n, zestaw: "cwicz", pod: "liczbaW", typ: "wpisz", krotko: true,
+      tekst: "<b>" + n + "</b> = ___", pl: "", odp: [liczba(n)], es: liczba(n), wyj: wyjLiczby(n)
+    };
+  }
+  function pytLiczbaC(n) {
+    if (!(n >= 0 && n <= 100)) return null;
+    return {
+      id: "g:lc:" + n, zestaw: "cwicz", pod: "liczbaC", typ: "wpisz", krotko: true, cyfry: true,
+      tekst: "<b>" + liczba(n) + "</b> = ___", pl: "", odp: [String(n)], es: String(n), wyj: wyjLiczby(n)
+    };
+  }
+  // kier 0: cyfra → słowo, 1: słowo → cyfra
+  function pytLiczbaA(n, kier) {
+    if (!(n >= 0 && n <= 100)) return null;
+    const blisko = tasuj([n + 1, n - 1, n + 10, n - 10, n + 2]);
+    const kand = tasuj(pulapkiL(n)).concat(blisko).filter(x => x >= 0 && x <= 100 && x !== n);
+    const opcje = [kier ? String(n) : liczba(n)];
+    const w = liczba(n), zlaPis = bezAkc(w) !== w ? bezAkc(w) : n === 100 ? "ciento" : null;
+    if (!kier && zlaPis) opcje.push(zlaPis);
+    for (const x of kand) { const t = kier ? String(x) : liczba(x); if (opcje.length < 4 && !opcje.includes(t)) opcje.push(t); }
+    return {
+      id: "g:la:" + n + ":" + (kier ? 1 : 0), zestaw: "cwicz", pod: "liczbaA", typ: "abcd",
+      tekst: "<b>" + (kier ? liczba(n) : n) + "</b> = ___", opcje, wyj: wyjLiczby(n), odpTxt: kier ? String(n) + " = " + liczba(n) : liczba(n)
+    };
+  }
+
+  // pytania z id "g:…" (Do powtórki odtwarza je z parametrów)
+  const GEN = {
+    za: (h, m) => h >= 1 && h <= 12 && m >= 0 && m < 60 ? pytZegarA(h, m) : null,
+    zb: (h, m) => h >= 1 && h <= 12 && m >= 0 && m < 60 ? pytZegarB(h, m) : null,
+    zc: (h, m) => h >= 1 && h <= 12 && m >= 0 && m < 60 ? pytZegarC(h, m) : null,
+    qh: i => QH[i] ? pytQH(i) : null,
+    pp: (li, idx, kier) => pytCoPoCzym(li ? 1 : 0, idx, kier ? 1 : 0),
+    da: (d, mi) => pytDataA(d, mi), dw: (d, mi) => pytDataW(d, mi),
+    pr: mi => pytPora(mi),
+    lw: n => pytLiczbaW(n), lc: n => pytLiczbaC(n), la: (n, k) => pytLiczbaA(n, k),
+    sa: i => pytSportA(i), sb: i => pytSportB(i), sw: i => pytSportW(i)
+  };
+
+  // --- menu zakładki Ćwicz ---
+  const cw = { tryb: null, kat: null, poz: 2, zakres: 100 };
+  const startCw = (nazwa, gen) => startSesji("widok-cwicz", nazwa, gen);
+  function otworzTryb(t) {
+    cw.tryb = t;
+    if (!cw.kat) cw.kat = SLOWKA.filter(s => bledy["s:" + s.es]).length >= 4 ? "powtorki" : (KAT[0] ? KAT[0].k : "wszystko");
+    budujCwicz();
+    window.scrollTo(0, 0);
+  }
+  const OPIS_TRYBU = {
+    wybierz: ["Wybierz (ABCD)", "Widzisz słowo po polsku. Wybierasz hiszpańskie z czterech opcji z tej samej kategorii. Błąd dopisuje słówko do „Nie umiem”. W kategorii „Nie umiem” trafienie je zdejmuje."],
+    pary: ["Dopasuj pary", "5 par na planszy, do 4 rund. Dotknij słowa po polsku, potem hiszpańskiego. Pomyłka dopisuje słówko do „Nie umiem”."],
+    sluchaj: ["Usłysz i wybierz", "Telefon czyta słowo po hiszpańsku. Wybierasz polskie znaczenie. Włącz dźwięk."],
+    nosimy: ["Gdzie to nosimy?", "Rzecz i miejsce na ciele. Na planszy jedno miejsce pasuje do kilku rzeczy."],
+    sport: ["Sport: jaki czasownik?", "Grupy jak w Ściądze: jugar a, hacer, montar, ir a, własny czasownik. Practicar pasuje do każdego sportu, więc nie ma osobnej grupy."],
+    zegar: ["Zegar", "Krótka wskazówka pokazuje godzinę, długa minuty. Zegar jest 12-godzinny."],
+    miesiace: ["Miesiące i dni", "Kolejność, co po czym, daty słowami, pory roku."],
+    liczby: ["Liczby 0–100", "Pułapki: dieciséis, veintidós, treinta y uno, sesenta i setenta, cien."]
+  };
+  function budujCwicz() {
+    const m = $("#menu-cwicz");
+    if (!m) return;
+    m.innerHTML = "";
+    $("#widok-cwicz .menu > .opis").style.display = cw.tryb ? "none" : "";
+    const kafle = document.createElement("div");
+    kafle.className = "kafle";
+    if (!cw.tryb) {
+      kafle.append(
+        kafel("Wybierz (ABCD)", "Krok 1. Słowo po polsku, cztery hiszpańskie z tej samej kategorii.", () => otworzTryb("wybierz"), true),
+        kafel("Dopasuj pary", "Krok 2. Plansza z 5 parami, polski po lewej, hiszpański po prawej.", () => otworzTryb("pary"), true)
+      );
+      if (glosEs) kafle.append(kafel("Usłysz i wybierz", "Telefon czyta słowo. Wybierasz polskie znaczenie.", () => otworzTryb("sluchaj")));
+      kafle.append(
+        kafel("Gdzie to nosimy?", "El reloj → en la muñeca. Plansza i ABCD.", () => otworzTryb("nosimy")),
+        kafel("Sport: jaki czasownik?", "Juego al fútbol, hago yoga, monto en bici, voy al gimnasio.", () => otworzTryb("sport")),
+        kafel("Zegar", "¿Qué hora es? Odczytaj, wybierz zegar, napisz zdanie.", () => otworzTryb("zegar")),
+        kafel("Wielka powtórka: kiedy i jak często", "Od siempre do nunca, una vez al mes, miesiące, dni, daty. Klocki i kolejność.", () => startCw("Wielka powtórka: kiedy i jak często", sesjaKiedy), true),
+        kafel("Miesiące i dni", "Kolejność, co po czym, daty, pory roku.", () => otworzTryb("miesiace")),
+        kafel("Liczby 0–100", "Cyfra na słowo, słowo na cyfrę, ABCD z pułapkami.", () => otworzTryb("liczby"))
+      );
+      m.append(kafle);
+      if (!glosEs) m.insertAdjacentHTML("beforeend", '<p class="uwaga-glos">Tryb „Usłysz i wybierz” jest ukryty, bo ta przeglądarka nie ma hiszpańskiego głosu.</p>');
+      return;
+    }
+    const [tytul, opis] = OPIS_TRYBU[cw.tryb] || ["", ""];
+    let h = '<button class="link" data-cw="wstecz">← Wszystkie tryby</button><h3 class="tytul-trybu">' + tytul + '</h3><p class="opis">' + opis + "</p>";
+    const pig = (atr, war, akt, txt) => '<button class="pigulka duza' + (akt ? " aktywna" : "") + '" ' + atr + '="' + war + '">' + txt + "</button>";
+    if (cw.tryb === "wybierz" || cw.tryb === "pary" || cw.tryb === "sluchaj") {
+      const ile = slowaZKat(cw.kat).length, ileSes = Math.min(ile, cw.tryb === "sluchaj" ? 15 : 20);
+      h += htmlKategorii(cw.kat);
+      h += '<div class="rzad" style="margin-top:14px"><button class="glowny" data-cw="start">Start · ' + nazwaKat(cw.kat) + " (" + ileSes + ")</button></div>";
+      m.innerHTML = h;
+      return;
+    }
+    if (cw.tryb === "zegar") {
+      h += '<div class="pigulki" style="margin-bottom:12px">' + pig("data-poz", 1, cw.poz === 1, "Pełne i wpół") + pig("data-poz", 2, cw.poz === 2, "Kwadranse") + pig("data-poz", 3, cw.poz === 3, "Co 5 minut") + "</div>";
+      kafle.append(
+        kafel("Zegar → wybierz zdanie (10)", "Cztery zdania, trzy z typowym błędem.", () => startCw("Zegar · wybierz zdanie", () => losujCzasy(cw.poz, 10).map(c => pytZegarA(c[0], c[1]))), true),
+        kafel("Zdanie → wybierz zegar (10)", "Son las tres menos cuarto: który zegar?", () => startCw("Zegar · wybierz zegar", () => losujCzasy(cw.poz, 10).map(c => pytZegarB(c[0], c[1])))),
+        kafel("Zegar → napisz (10)", "Wpisujesz całe zdanie: son las tres y cuarto.", () => startCw("Zegar · napisz", () => losujCzasy(cw.poz, 10).map(c => pytZegarC(c[0], c[1])))),
+        kafel("¿Qué hora es? czy ¿A qué hora? (" + QH.length + ")", "Son las tres. A las tres.", () => startCw("¿Qué hora? / ¿A qué hora?", () => tasuj(QH.map((q, i) => pytQH(i)))))
+      );
+    } else if (cw.tryb === "miesiace") {
+      kafle.append(
+        kafel("Ułóż miesiące po kolei", "Dotykaj od enero do diciembre.", () => startCw("Miesiące po kolei", () => [pytKolejnosc("miesiace")]), true),
+        kafel("Ułóż dni tygodnia po kolei", "Dotykaj od lunes do domingo.", () => startCw("Dni po kolei", () => [pytKolejnosc("dni")])),
+        kafel("Ułóż: od zawsze do nigdy", "siempre, casi siempre, a menudo, a veces, pocas veces, casi nunca, nunca.", () => startCw("Od zawsze do nigdy", () => [pytKolejnosc("czest")])),
+        kafel("Co po czym? (12)", "¿Qué mes va después de marzo? Też antes de.", () => startCw("Co po czym", sesjaCoPoCzym)),
+        kafel("Data: wybierz (10)", "14.12 → el catorce de diciembre.", () => startCw("Data · wybierz", () => sesjaDaty(false))),
+        kafel("Data: napisz (10)", "Wpisujesz datę słowami.", () => startCw("Data · napisz", () => sesjaDaty(true))),
+        kafel("Pory roku (8)", "Enero → el invierno. Tylko miesiące jednoznaczne.", () => startCw("Pory roku", () => tasuj(Object.keys(PORA_MIES).map(Number)).map(pytPora)))
+      );
+    } else if (cw.tryb === "liczby") {
+      h += '<div class="pigulki" style="margin-bottom:12px">' + pig("data-zak", 30, cw.zakres === 30, "0–30") + pig("data-zak", 100, cw.zakres === 100, "0–100") + "</div>";
+      kafle.append(
+        kafel("Wybierz (15)", "ABCD: bliskie liczby i pułapki.", () => startCw("Liczby · wybierz", () => losujLiczby(cw.zakres, 15).map(n => pytLiczbaA(n, Math.random() < 0.5 ? 0 : 1))), true),
+        kafel("Cyfra → napisz słowem (15)", "26 → veintiséis. Akcenty się liczą.", () => startCw("Liczby · słowem", () => losujLiczby(cw.zakres, 15).map(pytLiczbaW))),
+        kafel("Słowo → napisz cyfrą (15)", "sesenta y siete → 67.", () => startCw("Liczby · cyfrą", () => losujLiczby(cw.zakres, 15).map(pytLiczbaC)))
+      );
+    } else if (cw.tryb === "nosimy") {
+      kafle.append(
+        kafel("Plansza: rzecz → miejsce", "Rundy po 6 rzeczy. Po trafieniu widzisz całe zdanie.", () => startCw("Gdzie to nosimy? · plansza", () => rundyNosimy(tasuj(NOS), NOS)), true),
+        kafel("¿Dónde llevas…? (10)", "ABCD: cztery miejsca do wyboru.", () => startCw("Gdzie to nosimy? · ABCD", () => losuj(NOS, 10).map(n => pytNosimy(n, false))))
+      );
+    } else if (cw.tryb === "sport") {
+      kafle.append(
+        kafel("Plansza: sport → czasownik", "4 rundy po 6 sportów. Po trafieniu widzisz zdanie: Juego al fútbol.", () => startCw("Sport · plansza", sesjaSportPlansza), true),
+        kafel("Czasownik albo przyimek (12)", "Los sábados ___ al baloncesto. Juego ___ tenis.", () => startCw("Sport · wybierz", sesjaSportAbcd)),
+        kafel("Napisz zdanie (10)", "Gram w koszykówkę. → Juego al baloncesto. Practico też się liczy tam, gdzie pasuje.", () => startCw("Sport · napisz", sesjaSportPisz))
+      );
+    }
+    m.innerHTML = h;
+    m.append(kafle);
+  }
+  $("#menu-cwicz").addEventListener("click", e => {
+    const b = e.target.closest("[data-cw],[data-k],[data-poz],[data-zak]");
+    if (!b) return;
+    if (b.dataset.k) { cw.kat = b.dataset.k; budujCwicz(); return; }
+    if (b.dataset.poz) { cw.poz = +b.dataset.poz; budujCwicz(); return; }
+    if (b.dataset.zak) { cw.zakres = +b.dataset.zak; budujCwicz(); return; }
+    if (b.dataset.cw === "wstecz") { cw.tryb = null; budujCwicz(); window.scrollTo(0, 0); return; }
+    if (b.dataset.cw === "start") {
+      const k = cw.kat, n = nazwaKat(k);
+      if (cw.tryb === "pary") startCw("Dopasuj pary · " + n, () => sesjaPary(k));
+      else if (cw.tryb === "wybierz") startCw("Wybierz · " + n, () => sesjaWybierz(k));
+      else if (cw.tryb === "sluchaj") startCw("Usłysz · " + n, () => sesjaSluchaj(k));
+    }
+  });
+  if ("speechSynthesis" in window) {
+    glosEs = znajdzGlos();
+    try { window.speechSynthesis.addEventListener("voiceschanged", odswiezGlos); } catch (e) { window.speechSynthesis.onvoiceschanged = odswiezGlos; }
+    setTimeout(odswiezGlos, 700);
+    setTimeout(odswiezGlos, 2500);
+  }
+
+  // =====================================================================
+  // ---------- TŁUMACZ KROK PO KROKU (dane: tlumacz_kroki.js) ----------
+  // rozbiór ABCD → klocki → luki → całe zdanie; błąd liczy się tylko w ostatnim etapie
+  // =====================================================================
+  const KROKI = window.KROKI || {}, WLASNE = window.WLASNE || [];
+  const ETAPY = { rozbior: "Rozbiór", uloz: "Ułóż z klocków", luki: "Uzupełnij luki", pisz: "Napisz całe zdanie" };
+  const pytKroki = p => KROKI[p.id] ? Object.assign({}, p, { typ: "kroki", pod: "kroki", kr: KROKI[p.id] }) : null;
+  function sesjaKroki(poz) {
+    const tl = wg("tlumacz").filter(p => KROKI[p.id] && (poz === "powt" ? bledy[p.id] : KROKI[p.id].poziom === poz));
+    return (poz === "powt" ? tasuj(tl) : losuj(tl, 8)).map(pytKroki).filter(Boolean);
+  }
+  // słowa zdania bez interpunkcji; wielka litera na początku zdania znika, żeby nie zdradzała kolejności
+  function klockiZdania(es) {
+    const out = [];
+    let poczatek = true;
+    es.split(/\s+/).forEach(t => {
+      const c = t.replace(/[¿?¡!.,;:—–«»"“”()…]/g, "");
+      if (!c) { poczatek = true; return; }
+      out.push(poczatek ? c.charAt(0).toLowerCase() + c.slice(1) : c);
+      poczatek = /[.?!]$/.test(t);
+    });
+    return out;
+  }
+  function startKrokow(st) {
+    const p = st.pyt[st.i];
+    st.k = { etap: "rozbior", j: 0, odp: false, bledy: 0 };
+    if (!p.kr.kroki || !p.kr.kroki.length) wejdzEtap(st, "uloz");
+    rysujKrok(st);
+  }
+  function wejdzEtap(st, e) {
+    const k = st.k, p = st.pyt[st.i];
+    k.etap = e;
+    if (e === "uloz") Object.assign(k, { klocki: tasuj(klockiZdania(p.es).concat(p.kr.kafle || [])), ulozone: [], ulozoneOk: false, fbUloz: "", pokazUloz: false });
+    if (e === "luki") k.lukiOk = false;
+  }
+  function rysujKrok(st) {
+    const p = st.pyt[st.i], k = st.k, kr = p.kr, n = (kr.kroki || []).length, Y = n + 3;
+    const X = k.etap === "rozbior" ? k.j + 1 : k.etap === "uloz" ? n + 1 : k.etap === "luki" ? n + 2 : n + 3;
+    const pomin = k.etap !== "pisz" ? '<button class="drugi" data-a="krok-pisz">Pomiń do pisania</button>' : "";
+    let h = '<div class="krok-gora"><span>Krok ' + X + " z " + Y + "</span><span>" + ETAPY[k.etap] + "</span></div>";
+    h += '<div class="postep"><i style="width:' + Math.round(X / Y * 100) + '%"></i></div>';
+    h += '<div class="tresc pl-zdanie">' + p.pl + "</div>";
+    if (k.etap === "rozbior") {
+      const s = kr.kroki[k.j];
+      k.odp = false;
+      k.kol = tasuj(s.o.map((o, i) => i));
+      h += '<div class="krok-pyt">' + s.p + "</div>";
+      h += '<div class="opcje">' + k.kol.map((oi, x) => '<button class="opcja" data-ko="' + oi + '"><span class="lit">' + "ABCD"[x] + "</span><span>" + s.o[oi] + "</span></button>").join("") + "</div>";
+      h += '<div class="info-krok"></div><div class="przyciski-pyt przyciski-krok">' + pomin + "</div>";
+    } else if (k.etap === "uloz") {
+      const ok = k.ulozoneOk;
+      h += '<div class="krok-pyt">Ułóż zdanie z klocków. Kilka klocków nie pasuje.</div>';
+      h += '<div class="wiersz-odp' + (ok ? " ok" : "") + '">' + (k.ulozone.length
+        ? k.ulozone.map((id, x) => '<button class="klocek"' + (ok ? "" : ' data-kl="u:' + x + '"') + ">" + esc(k.klocki[id]) + "</button>").join("")
+        : '<span class="wiersz-pusty">Dotknij klocka poniżej. Dotknięcie w tym wierszu cofa klocek.</span>') + "</div>";
+      if (!ok) h += '<div class="klocki">' + k.klocki.map((t, id) => k.ulozone.includes(id) ? "" : '<button class="klocek" data-kl="p:' + id + '">' + esc(t) + "</button>").join("") + "</div>";
+      h += '<div class="info-krok">' + k.fbUloz + "</div>";
+      h += '<div class="przyciski-pyt">' + (ok ? '<button class="glowny" data-a="krok-dalej">Dalej: luki →</button>'
+        : '<button class="glowny" data-a="krok-uloz">Sprawdź</button>' + (k.pokazUloz ? '<button class="drugi" data-a="krok-uloz-pokaz">Pokaż odpowiedź</button>' : "") + pomin) + "</div>";
+    } else if (k.etap === "luki") {
+      const zostalo = (kr.luki || []).map(x => x.toLowerCase());
+      k.pola = [];
+      const zd = p.es.split(" ").map(t => {
+        const m = t.match(/^([¿¡—–«"“(]*)(.*?)([.,;:?!»"”)…]*)$/);
+        const i = m && m[2] ? zostalo.indexOf(m[2].toLowerCase()) : -1;
+        if (i < 0) return esc(t);
+        zostalo[i] = null;
+        k.pola.push(m[2]);
+        return m[1] + '<input class="luka-pole" data-l="' + (k.pola.length - 1) + '" style="width:calc(' + Math.max(3, m[2].length) + 'ch + 22px)" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' + m[3];
+      }).join(" ");
+      h += '<div class="krok-pyt">Uzupełnij brakujące słowa.</div><div class="zdanie-luki">' + zd + "</div>" + akcentyHTML;
+      h += '<div class="info-krok"></div><div class="przyciski-pyt przyciski-krok"><button class="glowny" data-a="krok-luki">Sprawdź</button>' + pomin + "</div>";
+    } else {
+      h += '<textarea class="wejscie" rows="3" placeholder="Napisz całe zdanie po hiszpańsku…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>';
+      h += akcentyHTML;
+      h += '<div class="przyciski-pyt"><button class="glowny" data-a="sprawdz">Sprawdź</button><button class="drugi" data-a="niewiem">Pokaż odpowiedź</button></div>';
+    }
+    $(".karta-krok", st.arena).innerHTML = h;
+    $(".info-pyt", st.arena).innerHTML = "";
+    if (k.etap === "luki") {
+      const pola = $$(".luka-pole", st.arena);
+      if (!pola.length) { wejdzEtap(st, "pisz"); rysujKrok(st); return; } // brak luk w danych: od razu pisanie
+      pola.forEach(x => {
+        x.addEventListener("focus", () => { st.ostPole = x; });
+        x.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); akcjaKroku(st, k.lukiOk ? "krok-dalej" : "krok-luki"); } });
+      });
+      setTimeout(() => pola[0].focus({ preventScroll: true }), 30);
+    }
+    if (k.etap === "pisz") {
+      const inp = $(".wejscie", st.arena);
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!st.sprawdzone) sprawdz(st, false); else dalej(st); }
+      });
+      setTimeout(() => inp.focus({ preventScroll: true }), 30);
+    }
+  }
+  function wybierzKrok(st, oi, btn) {
+    const k = st.k, kr = st.pyt[st.i].kr, s = kr.kroki[k.j];
+    if (k.etap !== "rozbior" || k.odp) return;
+    k.odp = true;
+    $$("[data-ko]", st.arena).forEach(b => { if (+b.dataset.ko === 0) b.classList.add("ok"); });
+    if (oi !== 0) { btn.classList.add("zle"); k.bledy++; }
+    let h = oi === 0 ? '<div class="fb dobrze"><b>Dobrze.</b></div>' : '<div class="fb zle">Poprawnie: <b>' + s.o[0] + "</b></div>";
+    if (s.w) h += '<div class="wyj">' + s.w + "</div>";
+    const ost = k.j === kr.kroki.length - 1;
+    if (ost && kr.wzor) h += '<div class="wzor">Wzór: ' + kr.wzor + "</div>";
+    $(".info-krok", st.arena).innerHTML = h;
+    $(".przyciski-krok", st.arena).innerHTML = '<button class="glowny" data-a="krok-dalej">' + (ost ? "Dalej: klocki →" : "Dalej →") + '</button><button class="drugi" data-a="krok-pisz">Pomiń do pisania</button>';
+  }
+  function klocek(st, el) {
+    const k = st.k;
+    if (k.etap !== "uloz" || k.ulozoneOk) return;
+    const [g, x] = el.dataset.kl.split(":");
+    if (g === "p") k.ulozone.push(+x); else k.ulozone.splice(+x, 1);
+    k.fbUloz = "";
+    rysujKrok(st);
+  }
+  function akcjaKroku(st, akcja) {
+    const k = st.k, p = st.pyt[st.i];
+    if (!k) return;
+    if (akcja === "krok-pisz") { wejdzEtap(st, "pisz"); rysujKrok(st); window.scrollTo(0, 0); return; }
+    if (akcja === "krok-dalej") {
+      if (k.etap === "rozbior" && k.j < p.kr.kroki.length - 1) k.j++;
+      else wejdzEtap(st, k.etap === "rozbior" ? "uloz" : k.etap === "uloz" ? "luki" : "pisz");
+      rysujKrok(st);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (akcja === "krok-uloz") {
+      const txt = k.ulozone.map(id => k.klocki[id]).join(" ");
+      if (!txt) return;
+      // ocen() zna wszystkie warianty z odp, więc inny poprawny szyk też przechodzi
+      if (ocen(p, txt).w === "dobrze") {
+        k.ulozoneOk = true;
+        k.fbUloz = '<div class="fb dobrze"><b>Dobrze.</b> <span class="tusz">' + p.es + "</span></div>";
+      } else {
+        k.bledy++; k.pokazUloz = true;
+        k.fbUloz = '<div class="fb zle">Jeszcze nie. Zamień klocek albo zmień kolejność.</div>';
+      }
+      rysujKrok(st);
+      return;
+    }
+    if (akcja === "krok-uloz-pokaz") {
+      k.ulozoneOk = true;
+      k.ulozone = [];
+      k.fbUloz = '<div class="fb zle">Poprawnie: <span class="tusz"><b>' + p.es + "</b></span></div>";
+      rysujKrok(st);
+      return;
+    }
+    if (akcja === "krok-luki") {
+      if (k.lukiOk) return;
+      const pola = $$(".luka-pole", st.arena);
+      const puste = pola.find(x => !norm(x.value));
+      if (puste) { puste.focus(); return; }
+      let zle = 0, prawie = 0;
+      pola.forEach((el, i) => {
+        const v = norm(el.value), c = norm(k.pola[i]);
+        el.readOnly = true;
+        if (v === c) el.classList.add("ok");
+        else if (bezAkc(v) === bezAkc(c)) { el.classList.add("prawie"); prawie++; }
+        else { el.classList.add("zle"); zle++; }
+      });
+      k.lukiOk = true;
+      if (zle || prawie) k.bledy++;
+      const wzor = '<span class="tusz">' + p.es + "</span>";
+      const fb = zle ? '<div class="fb zle">Poprawnie: <b>' + k.pola.join(", ") + "</b><br>" + wzor + "</div>"
+        : prawie ? '<div class="fb prawie"><b>Prawie. Brakuje akcentu lub ñ.</b> Poprawnie: <b>' + k.pola.join(", ") + "</b>. Na kolokwium to błąd.</div>"
+        : '<div class="fb dobrze"><b>Dobrze.</b> ' + wzor + "</div>";
+      $(".info-krok", st.arena).innerHTML = fb;
+      $(".przyciski-krok", st.arena).innerHTML = '<button class="glowny" data-a="krok-dalej">Dalej: całe zdanie →</button>';
+    }
+  }
+  function blokKroki() {
+    const d = document.createElement("div");
+    d.className = "kafel glowny-kafel blok-krokow";
+    const tl = wg("tlumacz").filter(p => KROKI[p.id]);
+    const ile = poz => tl.filter(p => KROKI[p.id].poziom === poz).length;
+    const ileP = tl.filter(p => bledy[p.id]).length;
+    d.innerHTML = "<b>Krok po kroku</b><span>Najpierw pytania o każdą decyzję, potem klocki, luki i całe zdanie. Do 8 zdań na sesję.</span>" +
+      '<div class="pigulki" style="margin-top:10px">' +
+      [1, 2, 3].map(p => '<button class="pigulka duza" data-poz="' + p + '">Poziom ' + p + (p === 1 ? " · krótkie" : "") + " <small>" + ile(p) + "</small></button>").join("") +
+      '<button class="pigulka duza" data-poz="powt">Do powtórki <small>' + ileP + "</small></button></div>";
+    d.onclick = e => {
+      const b = e.target.closest("[data-poz]");
+      if (!b) return;
+      const poz = b.dataset.poz === "powt" ? "powt" : +b.dataset.poz;
+      startSesji("widok-tlumacz", "Krok po kroku · " + (poz === "powt" ? "do powtórki" : "poziom " + poz), () => sesjaKroki(poz));
+    };
+    return d;
+  }
+
+  // --- własne zdanie: zadanie, wzór, lista kontrolna, kopiowanie do sprawdzenia ---
+  let wlI = 0;
+  function kopiuj(txt, gdzie) {
+    const ok = () => { gdzie.innerHTML = '<div class="fb dobrze">Skopiowane. Wklej to w rozmowie z Claude\'em.</div>'; };
+    const recznie = () => {
+      gdzie.innerHTML = '<div class="fb prawie">Nie udało się skopiować. Zaznacz tekst i skopiuj ręcznie.</div><textarea class="wejscie" rows="3" readonly>' + esc(txt) + "</textarea>";
+      const ta = $("textarea", gdzie); ta.focus(); ta.select();
+    };
+    const stara = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+        const r = document.execCommand("copy");
+        ta.remove();
+        if (r) ok(); else recznie();
+      } catch (e) { recznie(); }
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, stara); else stara();
+  }
+  function pokazWlasne() {
+    const sekcja = $("#widok-tlumacz"), arena = $(".arena", sekcja), menu = $(".menu", sekcja);
+    if (!WLASNE.length) return;
+    const z = WLASNE[wlI % WLASNE.length];
+    menu.style.display = "none";
+    let h = '<div class="sesja-gora"><span>Własne zdanie · ' + (wlI % WLASNE.length + 1) + " / " + WLASNE.length + '</span><button class="link" data-a="wroc">Wróć</button></div>';
+    h += '<div class="karta-pyt"><div class="etykieta">Zadanie</div><div class="tresc pl-zdanie">' + esc(z.zadanie) + "</div>";
+    h += '<textarea class="wejscie" rows="3" placeholder="Napisz po hiszpańsku…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>' + akcentyHTML;
+    h += '<div class="przyciski-pyt"><button class="glowny" data-a="w-sprawdz">Sprawdź</button><button class="drugi" data-a="w-nast">Następne zadanie →</button></div>';
+    h += '<div class="info-pyt"></div></div>';
+    arena.innerHTML = h;
+    window.scrollTo(0, 0);
+    const ta = $(".wejscie", arena);
+    arena.onclick = e => {
+      const zn = e.target.closest("[data-z]");
+      if (zn) { wstawZnak(ta, zn.dataset.z); return; }
+      const a = e.target.closest("[data-a]");
+      if (!a) return;
+      const ak = a.dataset.a;
+      if (ak === "wroc") { arena.innerHTML = ""; arena.onclick = null; menu.style.display = ""; budujMenu(); window.scrollTo(0, 0); }
+      else if (ak === "w-nast") { wlI++; pokazWlasne(); }
+      else if (ak === "w-kopiuj") kopiuj("Zadanie: " + z.zadanie + "\nMoje zdanie: " + ta.value.trim(), $(".info-kopia", arena));
+      else if (ak === "w-sprawdz") {
+        if (!ta.value.trim()) { ta.focus(); return; }
+        let r = '<div class="wzor">Wzór: ' + esc(z.wzor) + "</div>";
+        r += '<div class="grupa-etykieta mala">Sprawdź swoje zdanie</div><div class="lista-kontrolna">' +
+          (z.lista || []).map(x => '<label class="punkt"><input type="checkbox"><span>' + esc(x) + "</span></label>").join("") + "</div>";
+        r += '<div class="przyciski-pyt"><button class="glowny" data-a="w-kopiuj">Kopiuj do sprawdzenia</button><button class="drugi" data-a="w-nast">Następne zadanie →</button></div><div class="info-kopia"></div>';
+        $(".info-pyt", arena).innerHTML = r;
+      }
+    };
+  }
+
+  // ---------- ścieżka nauki ----------
+  // Każdy krok to istniejący tryb apki. nazwa = ta sama nazwa sesji co w menu,
+  // dzięki temu runda odpalona z menu też zalicza krok.
+  const LS_SCIEZKA = "hiszp_sciezka_v1";
+  const KOLOKWIUM = new Date(2026, 11, 14, 14, 0);
+  let krokWToku = null;
+  const ETAPY_SC = [
+    { n: "Czasowniki nieregularne", kroki: [
+      { id: "tabela", tytul: "Tabela odmian", czytaj: true, ile: "42 czasowniki, bez punktów",
+        co: "Przeglądasz odmianę w presente. Pogrubione formy są nieregularne.",
+        czemu: "Najpierw widzisz wzory: -go w pierwszej osobie, e→ie, o→ue, e→i. Potem łatwiej je wpisać.",
+        start: () => { przejdzDo("widok-czasowniki"); pokazTabele(); } },
+      { id: "odmiana", tytul: "Odmiana: trening", ile: "20 form", prog: 70, widok: "widok-czasowniki", nazwa: "Odmiana", gen: () => losujOdmiane(20),
+        co: "Wpisujesz formę czasownika dla podanej osoby.",
+        czemu: "Część 1 próbnego kolokwium to 15 zdań z nieregularnymi. Bez odmiany ich nie zrobisz." },
+      { id: "nieregularne", tytul: "Nieregularne w zdaniach", ile: "15 zdań", prog: 70, widok: "widok-czasowniki", nazwa: "Nieregularne · 15 zdań", gen: () => losuj(wg("nieregularne"), 15),
+        co: "Wstawiasz właściwą formę czasownika do zdania.",
+        czemu: "Tak wygląda część 1 próbnego kolokwium." }
+    ] },
+    { n: "Gustar", kroki: [
+      { id: "g-forma", tytul: "Gustar: gusta czy gustan", ile: "10 pytań", prog: 70, widok: "widok-gustar", nazwa: "Gustar · forma", gen: () => losuj(wg("gustar", "forma"), 10),
+        co: "Wpisujesz formę: gusta przy jednej rzeczy i przy bezokoliczniku, gustan przy liczbie mnogiej.",
+        czemu: "Forma zależy od tego, co się lubi. Na tym najłatwiej stracić punkt." },
+      { id: "g-zaimek", tytul: "Gustar: zaimek + forma", ile: "12 pytań", prog: 70, widok: "widok-gustar", nazwa: "Gustar · zaimek + forma", gen: () => losuj(wg("gustar", "zaimek"), 12),
+        co: "Wpisujesz zaimek (me, te, le, nos, os, les) razem z formą.",
+        czemu: "Część 2 próbnego kolokwium sprawdza zaimek i formę naraz." },
+      { id: "g-osoby", tytul: "Gustar z osobami", ile: "6 pytań", prog: 70, widok: "widok-gustar", nazwa: "Gustar · osoby", gen: () => tasuj(wg("gustar", "osoby")),
+        co: "Gdy lubisz osobę: tú me gustas, tus amigos me caen bien.",
+        czemu: "Czasownik zgadza się z osobą, którą się lubi. Tú → gustas, ellos → caen bien." }
+    ] },
+    { n: "Słówka i co gdzie nosimy", kroki: [
+      { id: "cialo-pary", tytul: "Ciało: dopasuj pary", ile: "plansze", prog: 0, widok: "widok-cwicz", nazwa: "Dopasuj pary · Ciało", gen: () => sesjaPary("cialo"),
+        co: "Łączysz polskie i hiszpańskie nazwy części ciała.",
+        czemu: "Najpierw rozpoznajesz słowa. Wpisywanie przyjdzie za dwa kroki." },
+      { id: "nosimy", tytul: "Gdzie to nosimy?", ile: "plansze", prog: 0, widok: "widok-cwicz", nazwa: "Gdzie to nosimy? · plansza", gen: () => rundyNosimy(tasuj(NOS), NOS),
+        co: "Łączysz rzecz z miejscem na ciele, np. la mochila → en la espalda.",
+        czemu: "Pytania z ciała na kolokwium mają właśnie tę formę." },
+      { id: "cialo", tytul: "Ciało: wpisz miejsce", ile: "10 pytań", prog: 70, widok: "widok-test", nazwa: "Ciało", gen: () => losuj(wg("cialo"), 10),
+        co: "Uzupełniasz zdanie typu La mochila se lleva en ___.",
+        czemu: "Tak wygląda część 3 próbnego kolokwium." },
+      { id: "jedzenie", tytul: "Jedzenie: wybierz", ile: "20 słów", prog: 70, widok: "widok-cwicz", nazwa: "Wybierz · " + nazwaKat("jedzenie"), gen: () => sesjaWybierz("jedzenie"),
+        co: "Wybierasz tłumaczenie z czterech odpowiedzi.",
+        czemu: "Jedzenie to największa kategoria. ABCD szybko pokazuje, czego jeszcze nie znasz." },
+      { id: "slowka", tytul: "Słownictwo: wpisz", ile: "12 słów", prog: 60, widok: "widok-test", nazwa: "Słownictwo · 12", gen: () => losuj(slowkaDoWpisania(["owoce", "warzywa", "jedzenie", "sport"]), 12),
+        co: "Wpisujesz po hiszpańsku owoce, warzywa, jedzenie i sport.",
+        czemu: "Tak wygląda część 4 próbnego kolokwium." }
+    ] },
+    { n: "Sport i jak często", kroki: [
+      { id: "sport-abcd", tytul: "Sport: jaki czasownik?", ile: "12 pytań", prog: 70, widok: "widok-cwicz", nazwa: "Sport · wybierz", gen: sesjaSportAbcd,
+        co: "Dobierasz czasownik do sportu: jugar, hacer albo practicar.",
+        czemu: "Ten wybór wraca w zdaniach do tłumaczenia." },
+      { id: "sport-pisz", tytul: "Sport: napisz zdanie", ile: "10 zdań", prog: 60, widok: "widok-cwicz", nazwa: "Sport · napisz", gen: sesjaSportPisz,
+        co: "Piszesz krótkie zdanie, np. Gram w koszykówkę → Juego al baloncesto.",
+        czemu: "Po rozpoznawaniu czas na samodzielne pisanie." },
+      { id: "kiedy", tytul: "Wielka powtórka: kiedy i jak często", ile: "19 zadań", prog: 60, widok: "widok-cwicz", nazwa: "Wielka powtórka: kiedy i jak często", gen: sesjaKiedy,
+        co: "Skala od siempre do nunca, ile razy w tygodniu, dni tygodnia, miesiące i daty.",
+        czemu: "Zwroty „jak często” pojawiają się w zdaniach do tłumaczenia." }
+    ] },
+    { n: "Tłumacz krok po kroku", kroki: [
+      { id: "kroki1", tytul: "Krok po kroku: poziom 1", ile: "8 zdań", prog: 70, widok: "widok-tlumacz", nazwa: "Krok po kroku · poziom 1", gen: () => sesjaKroki(1),
+        co: "Krótkie zdania, np. ¿Te interesa el boxeo? Kolejno ABCD, klocki, luki, na końcu całe zdanie.",
+        czemu: "Rozkładasz zdanie na części, zanim napiszesz je samodzielnie." },
+      { id: "kroki2", tytul: "Krok po kroku: poziom 2", ile: "8 zdań", prog: 70, widok: "widok-tlumacz", nazwa: "Krok po kroku · poziom 2", gen: () => sesjaKroki(2),
+        co: "Dłuższe zdania, np. A menudo juego al tenis con mi hermano.",
+        czemu: "Dochodzi osoba z a przy gustar i zwroty „jak często”." },
+      { id: "kroki3", tytul: "Krok po kroku: poziom 3", ile: "8 zdań", prog: 70, widok: "widok-tlumacz", nazwa: "Krok po kroku · poziom 3", gen: () => sesjaKroki(3),
+        co: "Zdania z dwóch części połączonych y, pero albo porque.",
+        czemu: "Część 5 próbnego kolokwium losuje zdania ze wszystkich poziomów." }
+    ] },
+    { n: "Próba generalna", kroki: [
+      { id: "probne", tytul: "Próbne kolokwium", ile: "40 pytań", prog: 70, widok: "widok-test", nazwa: "Próbne kolokwium", gen: probneKolokwium,
+        co: "Pięć części: nieregularne, gustar, ciało, słówka, tłumaczenie.",
+        czemu: "Sprawdzasz całość w jednym podejściu. Wynik pokaże, która część jeszcze leży." },
+      { id: "powtorka", tytul: "Powtórka błędów", ile: "", prog: 0, widok: "widok-test", nazwa: "Do powtórki", gen: () => tasuj(pytaniaDoPowtorki()),
+        co: "Wracasz do pytań, które poszły źle w całej ścieżce.",
+        czemu: "To ostatni krok przed wyjściem na kolokwium." }
+    ] }
+  ];
+  const KROKI_SC = [];
+  ETAPY_SC.forEach((e, ei) => e.kroki.forEach(k => { k.etap = ei; k.nr = KROKI_SC.length + 1; KROKI_SC.push(k); }));
+  let sciezka = {};
+  try { sciezka = JSON.parse(localStorage.getItem(LS_SCIEZKA) || "{}") || {}; } catch (e) { sciezka = {}; }
+  function zapiszSciezke() { try { localStorage.setItem(LS_SCIEZKA, JSON.stringify(sciezka)); } catch (e) {} }
+  function ustawKrok(id, dane) { if (!id) return; sciezka[id] = Object.assign({}, sciezka[id], dane, { t: Date.now() }); zapiszSciezke(); }
+  const stanKroku = id => (sciezka[id] && sciezka[id].stan) || "";
+  const zrobiony = k => stanKroku(k.id) === "ok" || stanKroku(k.id) === "pom";
+  const zamkniety = k => KROKI_SC.slice(0, k.nr - 1).some(x => !zrobiony(x));
+  const nastepnyKrok = () => KROKI_SC.find(k => !zrobiony(k)) || null;
+  const ileKroku = k => k.id === "powtorka" ? "pytań na liście: " + pytaniaDoPowtorki().length : k.ile;
+
+  function odliczanie() {
+    const min = Math.round((KOLOKWIUM - Date.now()) / 60000);
+    if (min <= 0 || min > 24 * 60) return "Kolokwium 14.12, 14:00";
+    return "Do kolokwium: " + (min >= 60 ? Math.floor(min / 60) + " h " : "") + (min % 60) + " min";
+  }
+  setInterval(() => { const o = $("#sc-odliczanie"); if (o && !document.hidden) o.textContent = odliczanie(); }, 30000);
+
+  function uruchomKrok(k) {
+    if (k.czytaj) { if (!stanKroku(k.id)) ustawKrok(k.id, { stan: "otw" }); k.start(); return; }
+    if (k.id === "powtorka" && !pytaniaDoPowtorki().length) {
+      ustawKrok(k.id, { stan: "ok", wynik: "lista była pusta" });
+      przejdzDo("widok-sciezka");
+      return;
+    }
+    przejdzDo(k.widok);
+    krokWToku = k.id;
+    startSesji(k.widok, k.nazwa, k.gen);
+  }
+
+  // karta nad podsumowaniem rundy, która była krokiem ścieżki
+  function wynikKroku(st, ile, proc) {
+    const k = KROKI_SC.find(x => x.id === st.krok);
+    if (!k) return "";
+    const calosc = ile >= st.pyt.length, prog = k.prog || 0;
+    const stary = stanKroku(k.id);
+    let stan = !calosc ? "przerw" : proc >= prog ? "ok" : "slabo";
+    if ((stary === "ok" || stary === "pom") && stan !== "ok") stan = stary;
+    ustawKrok(k.id, calosc ? { stan, proc, wynik: st.ok + "/" + ile } : { stan });
+    const nast = nastepnyKrok();
+    let h = '<div class="karta-teraz"><div class="etykieta">Ścieżka · krok ' + k.nr + " z " + KROKI_SC.length + "</div>";
+    if (!calosc) h += "<p>Przerwane po " + ile + " z " + st.pyt.length + ". Krok zaliczysz, gdy dojdziesz do końca rundy.</p>";
+    else if (proc >= prog) h += "<p><b>Krok zaliczony.</b>" + (prog ? " Wynik " + proc + "%." : "") + "</p>";
+    else h += "<p>Wynik " + proc + "%. Zaliczenie od " + prog + "%. Zrób jeszcze jedną rundę albo idź dalej.</p>";
+    if (calosc && proc >= prog) {
+      if (nast) h += '<p class="sc-meta">Następny: <b>' + nast.tytul + "</b>. " + nast.co + '</p><div class="rzad"><button class="glowny duzy" data-a="sciezka-dalej">Następny krok →</button><button class="drugi" data-a="sciezka">Plan</button></div>';
+      else h += '<p>Cała ścieżka zrobiona.</p><div class="rzad"><button class="glowny" data-a="sciezka">Plan</button></div>';
+    } else if (calosc) {
+      h += '<div class="rzad"><button class="glowny" data-a="jeszcze">Jeszcze raz</button><button class="drugi" data-a="sciezka-pomin">Idź dalej</button><button class="drugi" data-a="sciezka">Plan</button></div>';
+    } else {
+      h += '<div class="rzad"><button class="glowny" data-a="jeszcze">Zacznij od nowa</button><button class="drugi" data-a="sciezka">Plan</button></div>';
+    }
+    return h + "</div>";
+  }
+
+  const KLODKA = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function rysujSciezke() {
+    const box = $("#sciezka");
+    const n = KROKI_SC.length, z = KROKI_SC.filter(zrobiony).length, nast = nastepnyKrok();
+    let h = '<div class="sc-gora"><span id="sc-odliczanie">' + odliczanie() + "</span><span>" + z + " / " + n + " kroków</span></div>";
+    h += '<div class="postep"><i style="width:' + Math.round(z / n * 100) + '%"></i></div>';
+    if (nast) {
+      const s = sciezka[nast.id] || {};
+      h += '<div class="karta-teraz" id="sc-teraz"><div class="etykieta">Teraz · krok ' + nast.nr + " z " + n + " · " + ETAPY_SC[nast.etap].n + "</div>";
+      h += "<h3>" + nast.tytul + "</h3><p><b>Co ćwiczysz.</b> " + nast.co + "</p><p><b>Dlaczego teraz.</b> " + nast.czemu + "</p>";
+      h += '<p class="sc-meta">' + ileKroku(nast) + (nast.prog ? " · zaliczenie od " + nast.prog + "%" : "") + "</p>";
+      if (s.stan === "slabo") h += '<div class="fb prawie">Ostatnio ' + s.wynik + " (" + s.proc + "%). Zrób jeszcze jedną rundę albo pomiń krok.</div>";
+      if (s.stan === "przerw") h += '<div class="fb prawie">Ostatnia runda była przerwana. Dokończ ją, żeby krok się zaliczył.</div>';
+      h += '<div class="rzad">';
+      if (nast.czytaj) h += '<button class="glowny duzy" data-s="start" data-id="' + nast.id + '">Otwórz tabelę →</button><button class="drugi" data-s="zrobione" data-id="' + nast.id + '">Zrobione ✓</button>';
+      else h += '<button class="glowny duzy" data-s="start" data-id="' + nast.id + '">' + (s.stan === "slabo" ? "Powtórz krok →" : "Następny krok →") + '</button><button class="drugi" data-s="pomin" data-id="' + nast.id + '">Pomiń</button>';
+      h += "</div></div>";
+    } else {
+      h += '<div class="karta-teraz" id="sc-teraz"><h3>Cała ścieżka zrobiona.</h3><p>Zrób jeszcze raz próbne kolokwium albo posłuchaj lektora w drodze.</p><div class="rzad"><button class="glowny duzy" data-s="krok" data-id="probne">Próbne kolokwium →</button></div></div>';
+    }
+    ETAPY_SC.forEach((e, ei) => {
+      h += '<div class="etap"><div class="etap-tytul"><span>' + (ei + 1) + ". " + e.n + "</span><span>" + e.kroki.filter(zrobiony).length + " / " + e.kroki.length + "</span></div>";
+      e.kroki.forEach(k => {
+        const s = sciezka[k.id] || {}, sk = s.stan || "", teraz = !!nast && nast.id === k.id, zam = !teraz && !zrobiony(k) && zamkniety(k);
+        const klasa = sk === "ok" ? "ok" : sk === "pom" ? "pom" : teraz ? "teraz" : zam ? "zam" : (sk === "slabo" || sk === "przerw") ? "slabo" : "";
+        const znak = sk === "ok" ? "✓" : sk === "pom" ? "↷" : zam ? KLODKA : k.nr;
+        const pod = sk === "ok" ? "zaliczone" + (s.wynik ? " · " + s.wynik : "") : sk === "pom" ? "pominięte" + (s.wynik ? " · ostatnio " + s.wynik : "")
+          : sk === "slabo" ? "ostatnio " + s.proc + "% · próg " + k.prog + "%" : sk === "przerw" ? "przerwane" : ileKroku(k);
+        h += '<button class="krok ' + klasa + '" data-s="krok" data-id="' + k.id + '"><span class="znak">' + znak + '</span><span class="krok-tekst"><b>' + k.nr + ". " + k.tytul + "</b><small>" + pod + "</small></span></button>";
+      });
+      h += "</div>";
+    });
+    h += '<div class="rzad" style="justify-content:center"><button class="link" data-s="reset">Zacznij ścieżkę od nowa</button></div>';
+    box.innerHTML = h;
+  }
+  $("#sciezka").addEventListener("click", e => {
+    const b = e.target.closest("[data-s]");
+    if (!b) return;
+    const a = b.dataset.s, k = KROKI_SC.find(x => x.id === b.dataset.id);
+    if (a === "start" && k) uruchomKrok(k);
+    else if (a === "pomin" && k) { ustawKrok(k.id, { stan: "pom" }); rysujSciezke(); }
+    else if (a === "zrobione" && k) { ustawKrok(k.id, { stan: "ok" }); rysujSciezke(); }
+    else if (a === "krok" && k) {
+      if (!stanKroku(k.id) && zamkniety(k) && !confirm("Ten krok jest jeszcze zamknięty. Przeskoczyć do niego?")) return;
+      uruchomKrok(k);
+    }
+    else if (a === "reset" && confirm("Wyczyścić postęp ścieżki? Lista do powtórki zostaje.")) { sciezka = {}; zapiszSciezke(); rysujSciezke(); }
+  });
+
+  // ---------- lektor (nagrania z scripts/lektor.py) ----------
+  const LS_LEKTOR = "hiszp_lektor_v1";
+  const LEKTOR = window.LEKTOR || [];
+  const audio = $("#lektor-audio");
+  const lk = { i: 0, t: 0, tempo: 1, dalej: true };
+  try { Object.assign(lk, JSON.parse(localStorage.getItem(LS_LEKTOR) || "{}")); } catch (e) {}
+  if (!(lk.i >= 0 && lk.i < LEKTOR.length)) lk.i = 0;
+  const zapiszLektor = () => { try { localStorage.setItem(LS_LEKTOR, JSON.stringify(lk)); } catch (e) {} };
+  const mmss = s => { s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  let skokDo = 0;
+  function ustawUtwor(i, od) {
+    lk.i = i; lk.t = od || 0; skokDo = lk.t; zapiszLektor();
+    audio.src = LEKTOR[i].plik;
+    audio.defaultPlaybackRate = lk.tempo;
+    $$("#lektor-lista .utwor").forEach((b, j) => b.classList.toggle("grany", j === i));
+    $("#lektor-teraz").textContent = (i + 1) + ". " + LEKTOR[i].tytul + (lk.t > 5 ? " · od " + mmss(lk.t) : "");
+    if ("mediaSession" in navigator && window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: LEKTOR[i].tytul, artist: "Hiszpański A1 · lektor", album: "Kolokwium 14.12" });
+    }
+  }
+  const graj = () => { const p = audio.play(); if (p && p.catch) p.catch(() => {}); };
+  function rysujLektor() {
+    if (!LEKTOR.length) { $("#lektor").hidden = true; return; }
+    const razem = LEKTOR.reduce((a, x) => a + x.sek, 0);
+    $("#lektor-razem").textContent = LEKTOR.length + " nagrań, razem " + Math.round(razem / 60) + " min.";
+    $("#lektor-lista").innerHTML = LEKTOR.map((x, i) => '<button class="utwor" data-l="' + i + '"><span class="znak">' + (i + 1) +
+      '</span><span class="krok-tekst"><b>' + esc(x.tytul) + "</b><small>" + esc(x.opis) + " · " + x.ile + ' pozycji</small></span><span class="czas">' + mmss(x.sek) + "</span></button>").join("");
+    $("#lektor-dalej").checked = lk.dalej;
+    $$("#lektor-tempo .pigulka").forEach(p => p.classList.toggle("aktywna", +p.dataset.t === lk.tempo));
+    ustawUtwor(lk.i, lk.t);
+  }
+  audio.addEventListener("loadedmetadata", () => { if (skokDo > 0 && skokDo < audio.duration - 2) audio.currentTime = skokDo; skokDo = 0; });
+  audio.addEventListener("play", () => { audio.playbackRate = lk.tempo; });
+  let ostZapis = 0;
+  audio.addEventListener("timeupdate", () => { if (Date.now() - ostZapis > 4000) { ostZapis = Date.now(); lk.t = audio.currentTime; zapiszLektor(); } });
+  audio.addEventListener("pause", () => { if (!audio.ended) { lk.t = audio.currentTime; zapiszLektor(); } });
+  audio.addEventListener("ended", () => {
+    if (lk.dalej && lk.i + 1 < LEKTOR.length) { ustawUtwor(lk.i + 1, 0); graj(); }
+    else { lk.t = 0; zapiszLektor(); }
+  });
+  $("#lektor-lista").addEventListener("click", e => {
+    const b = e.target.closest("[data-l]");
+    if (!b) return;
+    const i = +b.dataset.l;
+    if (i === lk.i && !audio.paused) { audio.pause(); return; }
+    if (i !== lk.i) ustawUtwor(i, 0);
+    graj();
+  });
+  $("#lektor-cofnij").addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  $("#lektor-tempo").addEventListener("click", e => {
+    const p = e.target.closest("[data-t]");
+    if (!p) return;
+    lk.tempo = +p.dataset.t; audio.playbackRate = lk.tempo; audio.defaultPlaybackRate = lk.tempo; zapiszLektor();
+    $$("#lektor-tempo .pigulka").forEach(x => x.classList.toggle("aktywna", x === p));
+  });
+  $("#lektor-dalej").addEventListener("change", e => { lk.dalej = e.target.checked; zapiszLektor(); });
+
+  // ---------- nawigacja ----------
+  function przejdzDo(id) {
+    $$(".widok").forEach(w => w.classList.toggle("aktywny", w.id === id));
+    $$("#nawigacja button").forEach(b => b.classList.toggle("aktywny", b.dataset.widok === id));
+    try { localStorage.setItem(LS_WIDOK, id); } catch (e) {}
+    if (id === "widok-slowka") rysujSlowka();
+    if (id === "widok-sciezka") rysujSciezke();
+    window.scrollTo(0, 0);
+  }
+  $("#nawigacja").addEventListener("click", e => { const b = e.target.closest("[data-widok]"); if (b) przejdzDo(b.dataset.widok); });
+  $("#przycisk-powtorki").addEventListener("click", () => { przejdzDo("widok-test"); startSesji("widok-test", "Do powtórki", () => tasuj(pytaniaDoPowtorki())); });
+  $("#reset").addEventListener("click", () => { if (confirm("Wyczyścić listę do powtórki?")) { bledy = {}; zapiszBledy(); budujMenu(); } });
+
+  odswiezLicznik();
+  budujMenu();
+  let start = "widok-sciaga";
+  try { const z = localStorage.getItem(LS_WIDOK); if (z && document.getElementById(z)) start = z; } catch (e) {}
+  // pierwsze uruchomienie po dodaniu ścieżki otwiera Plan
+  try { if (localStorage.getItem(LS_SCIEZKA) === null) { start = "widok-sciezka"; zapiszSciezke(); } } catch (e) {}
+  przejdzDo(start);
+  rysujLektor();
+
+  // ---------- aktualizacja (iPhone trzyma apkę z ekranu głównego w pamięci) ----------
+  // WERSJA_APKI musi być równa CACHE w sw.js. Podbijasz oba naraz.
+  const WERSJA_APKI = "hiszpanski-a1-v7";
+  $("#wersja-apki").textContent = WERSJA_APKI.replace("hiszpanski-a1-", "");
+  const naSerwerze = location.protocol.startsWith("http");
+  let rejestracja = null, ostatniCheck = 0;
+  if ("serviceWorker" in navigator && naSerwerze) {
+    navigator.serviceWorker.register("./sw.js").then(r => { rejestracja = r; r.update().catch(() => {}); }).catch(() => {});
+  }
+  function sprawdzWersje() {
+    if (!naSerwerze) return;
+    ostatniCheck = Date.now();
+    fetch("./sw.js?t=" + Date.now(), { cache: "no-store" })
+      .then(r => (r.ok ? r.text() : ""))
+      .then(t => { const m = t.match(/hiszpanski-a1-v\d+/); $("#pasek-nowej").hidden = !(m && m[0] !== WERSJA_APKI); })
+      .catch(() => {});
+  }
+  function aktualizuj() {
+    $("#odswiez").classList.add("kreci");
+    let raz = false;
+    const przeladuj = () => { if (raz) return; raz = true; location.reload(); };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", przeladuj);
+    setTimeout(przeladuj, 2500);
+    if (rejestracja) rejestracja.update().catch(() => {});
+  }
+  $("#odswiez").addEventListener("click", aktualizuj);
+  $("#pasek-odswiez").addEventListener("click", aktualizuj);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ostatniCheck > 30000) sprawdzWersje(); });
+  sprawdzWersje();
+})();
+</script>
+</body>
+</html>
